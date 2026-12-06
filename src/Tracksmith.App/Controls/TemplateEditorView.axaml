@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tracksmith.App.ViewModels"
+             xmlns:res="using:Tracksmith.App.Resources"
+             xmlns:local="using:Tracksmith.App.Controls"
+             x:Class="Tracksmith.App.Controls.TemplateEditorView"
+             x:DataType="vm:TemplateEditorViewModel">
+  <StackPanel Spacing="6">
+    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+    <Grid ColumnDefinitions="*,Auto">
+      <local:TemplateBox x:Name="Box" AutomationProperties.Name="{Binding Label}" />
+      <DropDownButton Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Top" MinHeight="34"
+                      Content="{x:Static res:Strings.InsertTag}">
+        <DropDownButton.Flyout>
+          <MenuFlyout ItemsSource="{Binding Tags}" Placement="BottomEdgeAlignedRight">
+            <MenuFlyout.ItemContainerTheme>
+              <ControlTheme x:DataType="vm:TagOption" TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                <Setter Property="Header" Value="{Binding DisplayName}" />
+                <Setter Property="Command" Value="{Binding Insert}" />
+              </ControlTheme>
+            </MenuFlyout.ItemContainerTheme>
+          </MenuFlyout>
+        </DropDownButton.Flyout>
+      </DropDownButton>
+    </Grid>
+  </StackPanel>
+</UserControl>
