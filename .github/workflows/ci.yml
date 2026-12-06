@@ -19,3 +19,27 @@ jobs:
       - run: dotnet format --verify-no-changes --no-restore
       - run: dotnet build -c Release --no-restore
       - run: dotnet test -c Release --no-build
+
+  # Publishes and packages one build per OS, exactly as release.yml does, so a broken publish or package.sh is
+  # found in the pull request and not on the first release.
+  package-smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: win-x64, os: windows-latest, asset: tracksmith-win-x64.zip }
+          - { rid: osx-arm64, os: macos-latest, asset: tracksmith-osx-arm64.zip }
+          - { rid: linux-x64, os: ubuntu-latest, asset: tracksmith-linux-x64.tar.gz }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: ./.github/actions/package
+        with:
+          rid: ${{ matrix.rid }}
+          version: 0.0.0
+      - name: Check the asset
+        shell: bash
+        run: test -s dist/${{ matrix.asset }}

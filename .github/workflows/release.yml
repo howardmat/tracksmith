@@ -35,17 +35,10 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      - name: Publish
-        shell: bash
-        run: |
-          dotnet publish src/Tracksmith.App -c Release \
-            -r ${{ matrix.rid }} --self-contained \
-            -p:PublishSingleFile=true \
-            -p:Version=0.1.${{ github.run_number }} \
-            -o publish/${{ matrix.rid }}
-      - name: Package
-        shell: bash
-        run: ./build/package.sh ${{ matrix.rid }}
+      - uses: ./.github/actions/package
+        with:
+          rid: ${{ matrix.rid }}
+          version: 0.1.${{ github.run_number }}
       - uses: actions/upload-artifact@v7
         with:
           name: tracksmith-${{ matrix.rid }}
