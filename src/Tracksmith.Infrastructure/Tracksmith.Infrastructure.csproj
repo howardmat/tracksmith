@@ -4,4 +4,7 @@
     <PackageReference Include="z440.atl.core" />
     <PackageReference Include="TestableIO.System.IO.Abstractions.Wrappers" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Tracksmith.Infrastructure.Tests" />
+  </ItemGroup>
 </Project>
