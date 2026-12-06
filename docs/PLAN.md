@@ -13,7 +13,7 @@ Update this file when behaviour, commands or structure change.
 
 ## Phases
 0. Repository foundation (this scaffold)
-1. Naming core: templates, renderer, sanitizer (pure C#)
+1. Naming core: templates, renderer, sanitizer (pure C#). Done, PR #2
 2. Scanning and tags: ATL reader, recursive scanner
 3. Rename planning: planner, duplicate resolver, alerts
 4. Rename execution: two-pass safe renames, per-item outcomes
@@ -23,3 +23,8 @@ Update this file when behaviour, commands or structure change.
 
 Each phase is written test first and merges on its own. See the artifact for deliverables,
 tests to write first, and done-when criteria per phase.
+
+## Phase 1 notes
+- A tag number of zero or less counts as missing (taggers write 0 for "not set").
+- The extension (N2) is attached in Phase 3; `TemplateRenderer` returns names without one.
+- Tags are only ever read through `AudioTags.ValueOf`, which applies N3 and N4.
