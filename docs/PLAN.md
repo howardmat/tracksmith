@@ -28,3 +28,9 @@ tests to write first, and done-when criteria per phase.
 - A tag number of zero or less counts as missing (taggers write 0 for "not set").
 - The extension (N2) is attached in Phase 3; `TemplateRenderer` returns names without one.
 - Tags are only ever read through `AudioTags.ValueOf`, which applies N3 and N4.
+
+## Phase 2 notes
+- `IAudioFileScanner` and `ITagReader` live in Core; `AudioFileScanner` (Infrastructure) walks the tree through `IFileSystem`.
+- A scan result lists every visited folder, parents first, each level in natural order (`NaturalStringComparer`, names compared without extensions for files).
+- `ScannedFolder.OtherNames` holds every other entry in the folder (non-audio files, hidden and linked items, unreadable audio files, subfolders) so Phase 3 can treat them as taken names (D2).
+- Unreadable files and folders become `ScanIssue` entries; the scan carries on. A missing root throws `DirectoryNotFoundException`; cancelling throws `OperationCanceledException`.
