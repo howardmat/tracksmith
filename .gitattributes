@@ -4,3 +4,4 @@
 *.axaml text
 *.png binary
 *.ico binary
+tests/**/Fixtures/** binary
