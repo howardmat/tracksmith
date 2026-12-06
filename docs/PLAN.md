@@ -19,8 +19,7 @@ Update this file when behaviour, commands or structure change.
 4. Rename execution: two-pass safe renames, per-item outcomes. Done, PR #6
 5. Main screen: folder, scan, pattern editors (TemplateBox). Done, PRs #7 and #8
 6. Preview, approve, results: list, alert bars, confirmation, progress, summary. Done, PR #9
-6. Preview, approve, results
-7. Polish and distribution; first release
+7. Polish and distribution. Done except the last step (first release): PRs #10, #11, #12. The release step is at the end of this file.
 
 Each phase is written test first and merges on its own. See the artifact for deliverables,
 tests to write first, and done-when criteria per phase.
@@ -88,3 +87,35 @@ tests to write first, and done-when criteria per phase.
 - Icon: `tools/make-icons.ps1` draws the original note-on-blue artwork and writes `src/Tracksmith.App/Assets/tracksmith.ico` (executable icon), `tracksmith.png` (window icon) and `build/macos/Tracksmith.icns`. These generated images are committed because the build needs them; they are not recorded audio or publish output.
 - Crash log: `CrashLog` (Infrastructure) appends an unhandled exception (time, type, message, stack trace) to `crash.log` in the app data folder, restarting the file once it passes 64 KB. `Program` hooks `AppDomain.UnhandledException` and `TaskScheduler.UnobservedTaskException`. Nothing else about the user or machine is recorded and nothing is sent anywhere.
 - The executable is now named `Tracksmith` (`AssemblyName`; the root namespace stays `Tracksmith.App`).
+- Packaging: `build/package.sh <rid> [version]` turns `publish/<rid>` into the four fixed assets in `dist/`: `tracksmith-win-x64.zip` (flat), `tracksmith-osx-arm64.zip` and `tracksmith-osx-x64.zip` (a `Tracksmith.app` bundle: `Info.plist` from `build/macos`, `Tracksmith.icns`, the published files in `Contents/MacOS`), `tracksmith-linux-x64.tar.gz` (a `Tracksmith/` folder with the files, `tracksmith.png`, `tracksmith.desktop` and `install.sh` from `build/linux`). It deletes the roughly 100 MiB of native `.pdb` files first. Zips use `7z` when present (Windows runners), else `zip`.
+- `.github/actions/package` (publish, then package) is the one definition used by both `release.yml` and the `package-smoke` job of `ci.yml`, which publishes and packages win-x64, osx-arm64 and linux-x64 on every pull request, so a broken publish is found before the first release.
+- Trimming and Native AOT were measured and not adopted: `docs/decisions/0003-trimming-and-native-aot.md`.
+- The builds are unsigned (Q19). The macOS build relies on the ad-hoc signature the .NET SDK gives the executable; no Developer ID signing or notarization is done.
+
+## Release step (last step of Phase 7; not done yet)
+1. Check main is green and `package-smoke` passed on the last merged pull request.
+2. `gh variable set RELEASES_ENABLED --body true`, then `gh workflow run release.yml`. This makes the first GitHub Release (0.1.N) with the four assets.
+3. Download each asset on a fresh machine of that OS, open it, rename a sample library, and check the README steps below.
+4. Replace the Download section of README.md (currently "No release yet") with:
+
+````markdown
+## Download
+
+**[Get the latest release](https://github.com/howardmat/tracksmith/releases/latest).**
+A new build is published every time a pull request is merged into `main`.
+
+| Platform | Download |
+| --- | --- |
+| Windows 10 and 11 (x64) | [tracksmith-win-x64.zip](https://github.com/howardmat/tracksmith/releases/latest/download/tracksmith-win-x64.zip) |
+| macOS, Apple silicon | [tracksmith-osx-arm64.zip](https://github.com/howardmat/tracksmith/releases/latest/download/tracksmith-osx-arm64.zip) |
+| macOS, Intel | [tracksmith-osx-x64.zip](https://github.com/howardmat/tracksmith/releases/latest/download/tracksmith-osx-x64.zip) |
+| Linux (x64) | [tracksmith-linux-x64.tar.gz](https://github.com/howardmat/tracksmith/releases/latest/download/tracksmith-linux-x64.tar.gz) |
+
+No .NET install is needed. Builds are not code-signed yet:
+
+- **Windows:** unzip, then run `Tracksmith.exe`. If SmartScreen appears, choose *More info*, then *Run anyway*.
+- **macOS:** unzip and move `Tracksmith.app` to Applications. Open it once, then allow it in
+  *System Settings > Privacy & Security > Open Anyway*.
+- **Linux:** `tar -xzf tracksmith-linux-x64.tar.gz && ./Tracksmith/Tracksmith`. Run `./Tracksmith/install.sh`
+  to add it to your application menu. It needs the usual desktop libraries (X11 or XWayland, fontconfig).
+````

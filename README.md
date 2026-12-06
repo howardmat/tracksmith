@@ -21,7 +21,12 @@ Status: all four steps work in the app. Preview lists every folder with its file
 to new name, with one closable alert bar per kind of problem and a tooltip on each row that was
 numbered or keeps its name. Approve and rename asks for confirmation (renaming cannot be undone),
 shows progress, then marks each row renamed, failed (with the reason) or unchanged and totals them.
-No log of the renames is written. Polish and downloads arrive in the last phase.
+No log of the renames is written.
+
+Tracksmith remembers the last folder and both patterns between sessions, follows the system light or dark
+theme, and names every control for screen readers. If it ever crashes it appends the exception (time, type,
+message and stack trace, nothing else) to `crash.log` next to its settings, in `%AppData%\Tracksmith` on Windows,
+`~/Library/Application Support/Tracksmith` on macOS and `~/.config/Tracksmith` on Linux. Nothing is sent anywhere.
 
 Supported formats: MP3, FLAC, M4A/AAC, OGG, Opus, WMA, WAV, AIFF, APE
 and WavPack. Tags are read with [ATL .NET](https://github.com/Zeugma440/atldotnet).
@@ -37,6 +42,17 @@ dotnet build
 dotnet test
 dotnet run --project src/Tracksmith.App
 ```
+
+Make a single-file build for one platform (swap `win-x64` for `osx-arm64`, `osx-x64` or `linux-x64`)
+and package it the way releases are packaged:
+
+```bash
+dotnet publish src/Tracksmith.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o publish/win-x64
+./build/package.sh win-x64
+```
+
+`build/package.sh` writes the download to `dist/`: a flat zip on Windows, a zip holding `Tracksmith.app` on macOS,
+and a tar.gz holding a `Tracksmith` folder (with an `install.sh` that adds a menu entry) on Linux.
 
 ## Contributing
 

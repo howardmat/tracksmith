@@ -1,0 +1,23 @@
+name: Publish and package
+description: Publishes one runtime as a self-contained single file and packages it into dist/ (used by CI and release.yml, so both ship the same thing).
+inputs:
+  rid:
+    description: Runtime identifier, for example win-x64
+    required: true
+  version:
+    description: Version stamped on the build and the macOS bundle
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Publish
+      shell: bash
+      run: |
+        dotnet publish src/Tracksmith.App -c Release \
+          -r ${{ inputs.rid }} --self-contained \
+          -p:PublishSingleFile=true \
+          -p:Version=${{ inputs.version }} \
+          -o publish/${{ inputs.rid }}
+    - name: Package
+      shell: bash
+      run: ./build/package.sh ${{ inputs.rid }} ${{ inputs.version }}

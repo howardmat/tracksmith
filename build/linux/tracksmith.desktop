@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Tracksmith
+Comment=Rename audio files and folders from their tags
+Exec=@DIR@/Tracksmith
+Icon=@DIR@/tracksmith.png
+Terminal=false
+Categories=AudioVideo;Audio;Utility;
+StartupWMClass=Tracksmith
