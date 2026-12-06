@@ -11,4 +11,7 @@
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Tracksmith.App.Tests" />
+  </ItemGroup>
 </Project>

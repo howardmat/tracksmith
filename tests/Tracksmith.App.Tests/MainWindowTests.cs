@@ -17,10 +17,21 @@ public class MainWindowTests
         services.GetRequiredService<MainWindowViewModel>().ShouldNotBeNull();
     }
 
+    [Fact]
+    public void Container_resolves_the_infrastructure_services()
+    {
+        using var services = Tracksmith.App.App.ConfigureServices();
+
+        services.GetRequiredService<Tracksmith.Core.IAudioFileScanner>().ShouldBeOfType<Tracksmith.Infrastructure.AudioFileScanner>();
+        services.GetRequiredService<Tracksmith.Core.IRenameExecutor>().ShouldBeOfType<Tracksmith.Infrastructure.RenameExecutor>();
+        services.GetRequiredService<Tracksmith.Core.ITagReader>().ShouldBeOfType<Tracksmith.Infrastructure.AtlTagReader>();
+        services.GetRequiredService<Tracksmith.App.Services.IFolderPicker>().ShouldBeOfType<Tracksmith.App.Services.StorageFolderPicker>();
+    }
+
     [AvaloniaFact]
     public void Main_window_opens_with_the_app_title()
     {
-        var window = new MainWindow { DataContext = new MainWindowViewModel() };
+        var window = new MainWindow { DataContext = new MainWindowViewModel(NSubstitute.Substitute.For<Tracksmith.App.Services.IFolderPicker>(), NSubstitute.Substitute.For<Tracksmith.Core.IAudioFileScanner>()) };
 
         window.Show();
 

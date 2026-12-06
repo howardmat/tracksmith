@@ -15,4 +15,34 @@
   <data name="TemplatePlaceholder" xml:space="preserve"><value>Type text and insert tags</value></data>
   <data name="RemoveChip" xml:space="preserve"><value>Remove {0}</value></data>
   <data name="InsertTag" xml:space="preserve"><value>Insert tag</value></data>
+  <data name="WorkingFolder" xml:space="preserve"><value>Working folder</value></data>
+  <data name="FolderPathPlaceholder" xml:space="preserve"><value>Type a folder path or browse</value></data>
+  <data name="Browse" xml:space="preserve"><value>Browse…</value></data>
+  <data name="Scan" xml:space="preserve"><value>Scan</value></data>
+  <data name="CancelScan" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="FileName" xml:space="preserve"><value>File name</value></data>
+  <data name="FolderName" xml:space="preserve"><value>Folder name</value></data>
+  <data name="ChangeFolderName" xml:space="preserve"><value>Change folder name</value></data>
+  <data name="NoAudioTitle" xml:space="preserve"><value>No audio files found.</value></data>
+  <data name="NoAudioMessage" xml:space="preserve"><value>Nothing in {0} or its subfolders is a supported audio file.</value></data>
+  <data name="PreviewOutOfDateTitle" xml:space="preserve"><value>Preview out of date.</value></data>
+  <data name="PreviewOutOfDateMessage" xml:space="preserve"><value>A pattern changed. Select Preview to update the new names.</value></data>
+  <data name="FolderNotFound" xml:space="preserve"><value>The folder {0} does not exist.</value></data>
+  <data name="FolderNotReadable" xml:space="preserve"><value>Tracksmith cannot read the folder {0}.</value></data>
+  <data name="ScanCancelled" xml:space="preserve"><value>Scan cancelled.</value></data>
+  <data name="ScanningProgress" xml:space="preserve"><value>Scanning… {0} read</value></data>
+  <data name="AudioFileOne" xml:space="preserve"><value>{0} audio file</value></data>
+  <data name="AudioFileMany" xml:space="preserve"><value>{0} audio files</value></data>
+  <data name="FolderOne" xml:space="preserve"><value>{0} folder</value></data>
+  <data name="FolderMany" xml:space="preserve"><value>{0} folders</value></data>
+  <data name="ScanSummary" xml:space="preserve"><value>{0} in {1}</value></data>
+  <data name="GuidanceIdle" xml:space="preserve"><value>Choose a folder and select Scan to find audio files.</value></data>
+  <data name="GuidanceNoFiles" xml:space="preserve"><value>Nothing to rename here. Try another folder.</value></data>
+  <data name="GuidanceScanned" xml:space="preserve"><value>Set the patterns, then select Preview.</value></data>
+  <data name="PatternRequiredFile" xml:space="preserve"><value>Add text or a tag to the file name.</value></data>
+  <data name="PatternRequiredFolder" xml:space="preserve"><value>Add text or a tag to the folder name.</value></data>
+  <data name="WillBeRenamed" xml:space="preserve"><value>{0} will be renamed.</value></data>
+  <data name="NothingWillBeRenamed" xml:space="preserve"><value>Nothing will be renamed.</value></data>
+  <data name="ListAnd" xml:space="preserve"><value>{0} and {1}</value></data>
 </root>
