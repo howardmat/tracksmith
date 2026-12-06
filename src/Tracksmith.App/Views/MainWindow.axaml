@@ -54,7 +54,8 @@
       <Setter Property="Height" Value="16" />
     </Style>
     <Style Selector="Path.mark">
-      <Setter Property="Stroke" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+      <!-- Opaque on purpose: the card brush is translucent, so the mark vanished against the status fill. -->
+      <Setter Property="Stroke" Value="{DynamicResource SolidBackgroundFillColorBaseBrush}" />
       <Setter Property="StrokeThickness" Value="1.6" />
     </Style>
   </Window.Styles>
@@ -101,11 +102,12 @@
           </StackPanel>
         </Border>
 
-        <ui:FAInfoBar IsOpen="{Binding IsNoFilesBarOpen, Mode=TwoWay}" IsClosable="True" Severity="Informational"
+        <!-- IsVisible follows IsOpen so closed bars take no StackPanel spacing, which was widening the gap above the list. -->
+        <ui:FAInfoBar IsOpen="{Binding IsNoFilesBarOpen, Mode=TwoWay}" IsVisible="{Binding IsNoFilesBarOpen}" IsClosable="True" Severity="Informational"
                     Title="{x:Static res:Strings.NoAudioTitle}" Message="{Binding NoFilesMessage}" />
-        <ui:FAInfoBar IsOpen="{Binding IsOutOfDateBarOpen, Mode=TwoWay}" IsClosable="True" Severity="Informational"
+        <ui:FAInfoBar IsOpen="{Binding IsOutOfDateBarOpen, Mode=TwoWay}" IsVisible="{Binding IsOutOfDateBarOpen}" IsClosable="True" Severity="Informational"
                     Title="{x:Static res:Strings.PreviewOutOfDateTitle}" Message="{x:Static res:Strings.PreviewOutOfDateMessage}" />
-        <ui:FAInfoBar x:Name="SummaryBar" IsOpen="{Binding IsSummaryBarOpen, Mode=TwoWay}" IsClosable="True" Severity="Success"
+        <ui:FAInfoBar x:Name="SummaryBar" IsOpen="{Binding IsSummaryBarOpen, Mode=TwoWay}" IsVisible="{Binding IsSummaryBarOpen}" IsClosable="True" Severity="Success"
                     Classes.failed="{Binding SummaryHasFailures}"
                     Title="{x:Static res:Strings.SummaryTitle}" Message="{Binding SummaryMessage}" />
         <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasAlertBars}">
@@ -142,20 +144,23 @@
                 <DataTemplate x:DataType="vm:RenameRowViewModel">
                   <Grid ColumnDefinitions="*,24,*,170" ColumnSpacing="8">
                     <Border Classes.indented="{Binding IsIndented}">
-                      <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Path Classes="glyph" IsVisible="{Binding IsFolder}" Fill="#ffc83d" Stroke="#d99a00"
-                              Data="M1.5,4 A1,1 0 0 1 2.5,3 L6.1,3 L7.6,4.6 L13.5,4.6 A1,1 0 0 1 14.5,5.6 L14.5,12.5 A1,1 0 0 1 13.5,13.5 L2.5,13.5 A1,1 0 0 1 1.5,12.5 Z" />
-                        <Path Classes="glyph" IsVisible="{Binding !IsFolder}" Stroke="{DynamicResource TextFillColorSecondaryBrush}"
-                              StrokeThickness="1.3" Fill="{DynamicResource TextFillColorSecondaryBrush}"
-                              Data="M6,12 L6,3.6 L13,2.2 L13,10.5 M3.2,12 A1.7,1.7 0 1 0 6.6,12 A1.7,1.7 0 1 0 3.2,12 M10,10.6 A1.7,1.7 0 1 0 13.4,10.6 A1.7,1.7 0 1 0 10,10.6" />
-                        <TextBlock Classes.folderName="{Binding IsFolder}" Text="{Binding CurrentName}" VerticalAlignment="Center"
+                      <!-- A Grid (not a horizontal StackPanel) bounds the name to the column so it trims instead of overflowing. -->
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                        <Panel>
+                          <Path Classes="glyph" IsVisible="{Binding IsFolder}" Fill="#ffc83d" Stroke="#d99a00"
+                                Data="M1.5,4 A1,1 0 0 1 2.5,3 L6.1,3 L7.6,4.6 L13.5,4.6 A1,1 0 0 1 14.5,5.6 L14.5,12.5 A1,1 0 0 1 13.5,13.5 L2.5,13.5 A1,1 0 0 1 1.5,12.5 Z" />
+                          <Path Classes="glyph" IsVisible="{Binding !IsFolder}" Stroke="{DynamicResource TextFillColorSecondaryBrush}"
+                                StrokeThickness="1.3" Fill="{DynamicResource TextFillColorSecondaryBrush}"
+                                Data="M6,12 L6,3.6 L13,2.2 L13,10.5 M3.2,12 A1.7,1.7 0 1 0 6.6,12 A1.7,1.7 0 1 0 3.2,12 M10,10.6 A1.7,1.7 0 1 0 13.4,10.6 A1.7,1.7 0 1 0 10,10.6" />
+                        </Panel>
+                        <TextBlock Grid.Column="1" Classes.folderName="{Binding IsFolder}" Text="{Binding CurrentName}" VerticalAlignment="Center"
                                    TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding CurrentName}" />
-                      </StackPanel>
+                      </Grid>
                     </Border>
                     <Path Grid.Column="1" Classes="glyph" IsVisible="{Binding ChangesName}" Stroke="{DynamicResource TextFillColorSecondaryBrush}"
                           StrokeThickness="1.3" Data="M1,8 L12,8 M8,4 L12,8 L8,12" HorizontalAlignment="Center" />
                     <TextBlock Grid.Column="2" Text="{Binding ProposedName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                               ToolTip.Tip="{Binding ProposedName}" Classes.hint="{Binding !ChangesName}" />
+                               ToolTip.Tip="{Binding ProposedName}" Classes.folderName="{Binding IsFolder}" Classes.hint="{Binding !ChangesName}" />
                     <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                       <Panel Classes="statusIcon" IsVisible="{Binding IsRenamed}">
                         <Ellipse Width="16" Height="16" Fill="{DynamicResource SystemFillColorSuccessBrush}" />
