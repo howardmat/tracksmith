@@ -14,7 +14,7 @@ Update this file when behaviour, commands or structure change.
 ## Phases
 0. Repository foundation (this scaffold)
 1. Naming core: templates, renderer, sanitizer (pure C#). Done, PR #2
-2. Scanning and tags: ATL reader, recursive scanner
+2. Scanning and tags: ATL reader, recursive scanner. Done, PRs #3 and #4
 3. Rename planning: planner, duplicate resolver, alerts
 4. Rename execution: two-pass safe renames, per-item outcomes
 5. Main screen: folder, scan, pattern editors (TemplateBox)
@@ -34,3 +34,7 @@ tests to write first, and done-when criteria per phase.
 - A scan result lists every visited folder, parents first, each level in natural order (`NaturalStringComparer`, names compared without extensions for files).
 - `ScannedFolder.OtherNames` holds every other entry in the folder (non-audio files, hidden and linked items, unreadable audio files, subfolders) so Phase 3 can treat them as taken names (D2).
 - Unreadable files and folders become `ScanIssue` entries; the scan carries on. A missing root throws `DirectoryNotFoundException`; cancelling throws `OperationCanceledException`.
+- `AtlTagReader` is the only place ATL types appear. It sets ATL's `UseFileNameWhenNoTitle` to false, otherwise an untitled file would look as if it had a title (T2). ATL returns empty strings and zeros for absent tags; `AudioTags.ValueOf` already treats both as missing.
+- A file ATL cannot recognise (unknown format) is an unreadable file, reported with a message from `Resources/TagReadMessages.resx`.
+- Fixtures in `tests/Tracksmith.Infrastructure.Tests/Fixtures` are a few hundred bytes each, assembled from silence by `tools/FixtureGenerator` (not part of the solution; run it by hand to regenerate them). No recorded audio is used.
+- `AtlTagReader` serialises ATL parsing behind a lock: concurrent reads of different formats intermittently returned missing tags in Release builds (a regression test covers it). The scanner reads files one at a time, so this costs nothing today.
