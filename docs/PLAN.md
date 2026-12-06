@@ -15,7 +15,7 @@ Update this file when behaviour, commands or structure change.
 0. Repository foundation (this scaffold)
 1. Naming core: templates, renderer, sanitizer (pure C#). Done, PR #2
 2. Scanning and tags: ATL reader, recursive scanner. Done, PRs #3 and #4
-3. Rename planning: planner, duplicate resolver, alerts
+3. Rename planning: planner, duplicate resolver, alerts. Done, PR #5
 4. Rename execution: two-pass safe renames, per-item outcomes
 5. Main screen: folder, scan, pattern editors (TemplateBox)
 6. Preview, approve, results
@@ -38,3 +38,11 @@ tests to write first, and done-when criteria per phase.
 - A file ATL cannot recognise (unknown format) is an unreadable file, reported with a message from `Resources/TagReadMessages.resx`.
 - Fixtures in `tests/Tracksmith.Infrastructure.Tests/Fixtures` are a few hundred bytes each, assembled from silence by `tools/FixtureGenerator` (not part of the solution; run it by hand to regenerate them). No recorded audio is used.
 - `AtlTagReader` serialises ATL parsing behind a lock: concurrent reads of different formats intermittently returned missing tags in Release builds (a regression test covers it). The scanner reads files one at a time, so this costs nothing today.
+
+## Phase 3 notes
+- `RenamePlanner.Plan(scan, fileTemplate, folderTemplate)` is pure Core code. A null folder template plans no folder items. It relies on the scan's natural order for D3 and F2.
+- A `RenamePlan` is a flat list of `RenameItem` (folder first, then its files, in scan order) plus `RenameAlert` entries (kind and count, never zero). Each item has `Kind`, `Path`, `CurrentName`, `ProposedName` (with extension for files, N2), `Note` and `MissingFields`. `IsUnchanged` (E5) compares ordinally, so a case-only change is a rename. `plan.Changes` lists what really changes. Phase 4 derives rename order (E1) from `Kind` and path depth.
+- `RenameNote` says why a proposal is not the plain pattern: `Numbered`, `MissingTags`, `EmptyName` (N6), `NoTaggedFiles` (F2). Items with the last three keep their current name. `EmptyNames` is an alert kind beyond A1 to A3, so N6 is not silent.
+- `UniqueNameResolver` is shared by files and folders. Items that keep their name (flagged, or already correct) claim it first, so a correctly named file is never renumbered because another file wants its name. Items being renamed free their old names, so swaps are not clashes (E2 resolves the order).
+- Folders are resolved per parent folder. The parent's `OtherNames` supply the taken names, minus the subfolders that are planned. A folder with no audio file is not planned and keeps its name taken. The working folder's own siblings are unknown to the scan, so only E3 at execution time can catch a clash there. A drive root cannot be renamed and is skipped.
+- Benchmark: planning 10,100 items (100 folders of 100 files) takes about 26 ms in a Release build, including JIT. A test guards against quadratic behaviour with a 2 second bound.
