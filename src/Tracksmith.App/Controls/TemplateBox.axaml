@@ -1,0 +1,90 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Tracksmith.App.ViewModels"
+             xmlns:res="using:Tracksmith.App.Resources"
+             xmlns:local="using:Tracksmith.App.Controls"
+             x:Class="Tracksmith.App.Controls.TemplateBox"
+             x:DataType="vm:TemplateEditorViewModel">
+  <UserControl.Styles>
+    <Style Selector="local|TemplateBox Border#Frame">
+      <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="MinHeight" Value="34" />
+      <Setter Property="Padding" Value="6,2" />
+    </Style>
+    <Style Selector="local|TemplateBox:focus-within Border#Frame">
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+      <Setter Property="BorderThickness" Value="1,1,1,2" />
+    </Style>
+    <!-- The literal text boxes must look like plain text inside the frame, not like separate inputs. -->
+    <Style Selector="TextBox.part">
+      <Setter Property="MinWidth" Value="14" />
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="Padding" Value="1,0" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBox.part:pointerover /template/ Border#PART_BorderElement, TextBox.part:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Border.chip">
+      <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Margin" Value="1,0" />
+      <Setter Property="Padding" Value="7,0,2,0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.chip TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.chip Button">
+      <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Width" Value="20" />
+      <Setter Property="Height" Value="20" />
+      <Setter Property="Margin" Value="2,0,0,0" />
+      <Setter Property="IsTabStop" Value="False" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
+  <Border x:Name="Frame">
+    <Grid>
+      <TextBlock Text="{x:Static res:Strings.TemplatePlaceholder}"
+                 IsVisible="{Binding IsEmpty}"
+                 IsHitTestVisible="False"
+                 Opacity="0.6"
+                 Margin="4,0"
+                 VerticalAlignment="Center" />
+      <ItemsControl x:Name="PartsHost" ItemsSource="{Binding Parts}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.DataTemplates>
+          <DataTemplate DataType="vm:LiteralPartViewModel">
+            <TextBox Classes="part" Text="{Binding Text}" />
+          </DataTemplate>
+          <DataTemplate DataType="vm:ChipPartViewModel">
+            <Border Classes="chip">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding DisplayName}" />
+                <Button Content="×" Command="{Binding Remove}" AutomationProperties.Name="{Binding RemoveText}" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.DataTemplates>
+      </ItemsControl>
+    </Grid>
+  </Border>
+</UserControl>
