@@ -33,7 +33,7 @@ public class PreviewResultsViewModelTests
 
     private static AudioFile File(string folder, string name, AudioTags tags) => new(Path.Combine(folder, name), name, tags);
 
-    private MainWindowViewModel Create() => new(_picker, _scanner, _executor, _dialogs);
+    private MainWindowViewModel Create() => new(_picker, _scanner, _executor, _dialogs, new InMemorySettingsStore());
 
     private async Task<MainWindowViewModel> PreviewedAsync(ScanResult scan, bool folders = false, Action<MainWindowViewModel>? configure = null)
     {

@@ -40,7 +40,7 @@ public sealed class PreviewResultsViewTests : IDisposable
     {
         var fileSystem = new FileSystem();
         var vm = new MainWindowViewModel(
-            Substitute.For<IFolderPicker>(), new AudioFileScanner(fileSystem, new AtlTagReader()), new RenameExecutor(fileSystem), _dialogs);
+            Substitute.For<IFolderPicker>(), new AudioFileScanner(fileSystem, new AtlTagReader()), new RenameExecutor(fileSystem), _dialogs, new InMemorySettingsStore());
         var window = new Views.MainWindow { DataContext = vm };
         window.Show();
         return (window, vm);

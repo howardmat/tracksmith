@@ -16,6 +16,7 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly IAudioFileScanner _scanner;
     private readonly IRenameExecutor _executor;
     private readonly IDialogService _dialogs;
+    private readonly ISettingsStore _settings;
     private ScanResult? _scan;
 
     [ObservableProperty]
@@ -88,18 +89,21 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private int _renameProgressMaximum = 1;
 
-    /// <summary>Initializes the screen with the file and folder patterns set to useful defaults.</summary>
-    public MainWindowViewModel(IFolderPicker folderPicker, IAudioFileScanner scanner, IRenameExecutor executor, IDialogService dialogs)
+    /// <summary>Initializes the screen with the folder and patterns remembered from last time, or useful defaults on a first run.</summary>
+    public MainWindowViewModel(IFolderPicker folderPicker, IAudioFileScanner scanner, IRenameExecutor executor, IDialogService dialogs, ISettingsStore settings)
     {
         _folderPicker = folderPicker;
         _scanner = scanner;
         _executor = executor;
         _dialogs = dialogs;
+        _settings = settings;
         FileTemplate = new TemplateEditorViewModel(Strings.FileName);
         FolderTemplate = new TemplateEditorViewModel(Strings.FolderName);
-        FileTemplate.SetTemplate(new NameTemplate([new PlaceholderSegment(TagField.TrackNumber), new LiteralSegment(" "), new PlaceholderSegment(TagField.Title)]));
-        FolderTemplate.SetTemplate(new NameTemplate(
-            [new PlaceholderSegment(TagField.AlbumArtist), new LiteralSegment(" - "), new PlaceholderSegment(TagField.Album), new LiteralSegment(" ("), new PlaceholderSegment(TagField.Year), new LiteralSegment(")")]));
+        var saved = settings.Load();
+        FileTemplate.SetTemplate(saved.FileTemplate ?? AppSettings.DefaultFileTemplate);
+        FolderTemplate.SetTemplate(saved.FolderTemplate ?? AppSettings.DefaultFolderTemplate);
+        WorkingFolder = saved.LastFolder ?? string.Empty;
+        RenameFolders = saved.RenameFolders;
         FileTemplate.TemplateChanged += (_, _) => OnPatternChanged();
         FolderTemplate.TemplateChanged += (_, _) => OnPatternChanged();
     }
@@ -143,6 +147,13 @@ public partial class MainWindowViewModel : ObservableObject
         _ => null,
     };
 
+    // Paths pasted from Explorer or a shell often carry quotes.
+    private string CleanFolder => WorkingFolder.Trim().Trim('"');
+
+    /// <summary>Remembers the folder and both patterns for the next session (Q18). The window also calls this as it closes.</summary>
+    public void SaveSettings() => _settings.Save(new AppSettings(
+        CleanFolder.Length == 0 ? null : CleanFolder, FileTemplate.Template, FolderTemplate.Template, RenameFolders));
+
     private bool CanScan() => !string.IsNullOrWhiteSpace(WorkingFolder)
         && State is not (MainWindowState.Scanning or MainWindowState.Confirming or MainWindowState.Renaming);
 
@@ -165,8 +176,7 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanScan), IncludeCancelCommand = true)]
     private async Task ScanAsync(CancellationToken cancellationToken)
     {
-        // Paths pasted from Explorer or a shell often carry quotes.
-        var path = WorkingFolder.Trim().Trim('"');
+        var path = CleanFolder;
         BeginScan();
         try
         {
@@ -202,6 +212,7 @@ public partial class MainWindowViewModel : ObservableObject
             return;
         }
 
+        SaveSettings();
         Plan = RenamePlanner.Plan(_scan, FileTemplate.Template, RenameFolders ? FolderTemplate.Template : null);
         ShowPlan(Plan);
         IsPreviewOutOfDate = false;
@@ -268,6 +279,7 @@ public partial class MainWindowViewModel : ObservableObject
         IsSummaryBarOpen = true;
         // Q15: the working folder may itself have been renamed.
         WorkingFolder = result.CurrentPathOf(scan.RootPath);
+        SaveSettings();
         State = MainWindowState.Completed;
     }
 
@@ -307,6 +319,7 @@ public partial class MainWindowViewModel : ObservableObject
         }
 
         _scan = result;
+        SaveSettings();
         StatusMessage = Strings.ScanSummary(result.AudioFileCount, result.Folders.Count(folder => folder.Files.Count > 0));
         State = MainWindowState.Scanned;
     }

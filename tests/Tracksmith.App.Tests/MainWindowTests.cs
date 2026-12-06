@@ -9,10 +9,12 @@ namespace Tracksmith.App.Tests;
 
 public class MainWindowTests
 {
+    private static ServiceProvider Services(string temp) => Tracksmith.App.App.ConfigureServices(temp);
+
     [Fact]
     public void Container_resolves_main_window_view_model()
     {
-        using var services = Tracksmith.App.App.ConfigureServices();
+        using var services = Services(Path.Combine(Path.GetTempPath(), "tracksmith-no-settings"));
 
         services.GetRequiredService<MainWindowViewModel>().ShouldNotBeNull();
     }
@@ -20,7 +22,8 @@ public class MainWindowTests
     [Fact]
     public void Container_resolves_the_infrastructure_services()
     {
-        using var services = Tracksmith.App.App.ConfigureServices();
+        using var services = Services(Path.Combine(Path.GetTempPath(), "tracksmith-no-settings"));
+        services.GetRequiredService<Tracksmith.Core.ISettingsStore>().ShouldBeOfType<Tracksmith.Infrastructure.JsonSettingsStore>();
 
         services.GetRequiredService<Tracksmith.Core.IAudioFileScanner>().ShouldBeOfType<Tracksmith.Infrastructure.AudioFileScanner>();
         services.GetRequiredService<Tracksmith.Core.IRenameExecutor>().ShouldBeOfType<Tracksmith.Infrastructure.RenameExecutor>();
@@ -31,7 +34,7 @@ public class MainWindowTests
     [AvaloniaFact]
     public void Main_window_opens_with_the_app_title()
     {
-        var window = new MainWindow { DataContext = new MainWindowViewModel(NSubstitute.Substitute.For<Tracksmith.App.Services.IFolderPicker>(), NSubstitute.Substitute.For<Tracksmith.Core.IAudioFileScanner>(), NSubstitute.Substitute.For<Tracksmith.Core.IRenameExecutor>(), NSubstitute.Substitute.For<Tracksmith.App.Services.IDialogService>()) };
+        var window = new MainWindow { DataContext = new MainWindowViewModel(NSubstitute.Substitute.For<Tracksmith.App.Services.IFolderPicker>(), NSubstitute.Substitute.For<Tracksmith.Core.IAudioFileScanner>(), NSubstitute.Substitute.For<Tracksmith.Core.IRenameExecutor>(), NSubstitute.Substitute.For<Tracksmith.App.Services.IDialogService>(), new InMemorySettingsStore()) };
 
         window.Show();
 

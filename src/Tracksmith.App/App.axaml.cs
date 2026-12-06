@@ -15,7 +15,7 @@ namespace Tracksmith.App;
 
 public class App : Application
 {
-    public IServiceProvider Services { get; } = ConfigureServices();
+    public IServiceProvider Services { get; } = ConfigureServices(AppDataFolder.Path);
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
@@ -23,20 +23,22 @@ public class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow
-            {
-                DataContext = Services.GetRequiredService<MainWindowViewModel>(),
-            };
+            var viewModel = Services.GetRequiredService<MainWindowViewModel>();
+            desktop.MainWindow = new MainWindow { DataContext = viewModel };
+            desktop.Exit += (_, _) => viewModel.SaveSettings();
         }
 
         base.OnFrameworkInitializationCompleted();
     }
 
     /// <summary>The composition root: registers Infrastructure's implementations of the Core interfaces and the view models.</summary>
-    public static ServiceProvider ConfigureServices()
+    /// <param name="appDataFolder">The folder for settings; tests pass a temporary one.</param>
+    public static ServiceProvider ConfigureServices(string appDataFolder)
     {
         var services = new ServiceCollection();
         services.AddSingleton<IFileSystem, FileSystem>();
+        services.AddSingleton<ISettingsStore>(provider =>
+            new JsonSettingsStore(provider.GetRequiredService<IFileSystem>(), Path.Combine(appDataFolder, "settings.json")));
         services.AddSingleton<ITagReader, AtlTagReader>();
         services.AddSingleton<IAudioFileScanner, AudioFileScanner>();
         services.AddSingleton<IRenameExecutor, RenameExecutor>();
