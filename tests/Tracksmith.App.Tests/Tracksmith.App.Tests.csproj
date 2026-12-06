@@ -9,4 +9,8 @@
     <PackageReference Include="NSubstitute" />
     <PackageReference Include="Avalonia.Headless.XUnit" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- The end-to-end test copies these real tagged files to a temporary folder before renaming them. -->
+    <None Include="../Tracksmith.Infrastructure.Tests/Fixtures/**" Link="Fixtures/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

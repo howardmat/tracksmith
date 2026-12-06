@@ -17,9 +17,11 @@ No release yet. The first build is published when version 1 is complete.
    with warnings for duplicates and missing tags.
 4. Approve, confirm, and get a result for every file and folder.
 
-Status: steps 1 and 2 work in the app today (choose and scan a folder, build the file and
-folder patterns with tag chips). Preview currently checks the patterns and counts what would
-change; the side-by-side list, approval and the rename itself arrive in the next phase.
+Status: all four steps work in the app. Preview lists every folder with its files, current name
+to new name, with one closable alert bar per kind of problem and a tooltip on each row that was
+numbered or keeps its name. Approve and rename asks for confirmation (renaming cannot be undone),
+shows progress, then marks each row renamed, failed (with the reason) or unchanged and totals them.
+No log of the renames is written. Polish and downloads arrive in the last phase.
 
 Supported formats: MP3, FLAC, M4A/AAC, OGG, Opus, WMA, WAV, AIFF, APE
 and WavPack. Tags are read with [ATL .NET](https://github.com/Zeugma440/atldotnet).

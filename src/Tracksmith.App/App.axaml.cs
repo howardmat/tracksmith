@@ -1,5 +1,6 @@
 using System.IO.Abstractions;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Platform.Storage;
@@ -40,10 +41,13 @@ public class App : Application
         services.AddSingleton<IAudioFileScanner, AudioFileScanner>();
         services.AddSingleton<IRenameExecutor, RenameExecutor>();
         services.AddSingleton<IFolderPicker>(_ => new StorageFolderPicker(MainWindowStorageProvider));
+        services.AddSingleton<IDialogService>(_ => new ContentDialogService(CurrentMainWindow));
         services.AddSingleton<MainWindowViewModel>();
         return services.BuildServiceProvider();
     }
 
-    private static IStorageProvider? MainWindowStorageProvider() =>
-        (Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow?.StorageProvider;
+    private static IStorageProvider? MainWindowStorageProvider() => CurrentMainWindow()?.StorageProvider;
+
+    private static Window? CurrentMainWindow() =>
+        (Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow;
 }

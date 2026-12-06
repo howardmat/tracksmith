@@ -45,4 +45,45 @@
   <data name="WillBeRenamed" xml:space="preserve"><value>{0} will be renamed.</value></data>
   <data name="NothingWillBeRenamed" xml:space="preserve"><value>Nothing will be renamed.</value></data>
   <data name="ListAnd" xml:space="preserve"><value>{0} and {1}</value></data>
+  <data name="KeepsCurrentName" xml:space="preserve"><value>Keeps current name</value></data>
+  <data name="ReasonNumberedFile" xml:space="preserve"><value>Another file in this folder would get the same name, so a number was added.</value></data>
+  <data name="ReasonNumberedFolder" xml:space="preserve"><value>Another folder in the same place would get this name, so a number was added.</value></data>
+  <data name="ReasonMissingTags" xml:space="preserve"><value>Missing {0}. Keeps its current name.</value></data>
+  <data name="ReasonNoTaggedFiles" xml:space="preserve"><value>No file in this folder has the {0} tags. Keeps its current name.</value></data>
+  <data name="ReasonEmptyName" xml:space="preserve"><value>The pattern produced an empty name. Keeps its current name.</value></data>
+  <data name="StatusNumbered" xml:space="preserve"><value>Numbered</value></data>
+  <data name="StatusKept" xml:space="preserve"><value>Kept</value></data>
+  <data name="StatusRenamed" xml:space="preserve"><value>Renamed</value></data>
+  <data name="StatusFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="StatusUnchanged" xml:space="preserve"><value>Unchanged</value></data>
+  <data name="AlertDuplicateFilesTitle" xml:space="preserve"><value>Duplicate names numbered.</value></data>
+  <data name="AlertDuplicateFilesOne" xml:space="preserve"><value>{0} file name was numbered so no two files in a folder share a name.</value></data>
+  <data name="AlertDuplicateFilesMany" xml:space="preserve"><value>{0} file names were numbered so no two files in a folder share a name.</value></data>
+  <data name="AlertMissingTagsTitle" xml:space="preserve"><value>Missing tags.</value></data>
+  <data name="AlertMissingTagsOne" xml:space="preserve"><value>{0} file is missing tags used in the file name and will keep its current name.</value></data>
+  <data name="AlertMissingTagsMany" xml:space="preserve"><value>{0} files are missing tags used in the file name and will keep their current names.</value></data>
+  <data name="AlertDuplicateFoldersTitle" xml:space="preserve"><value>Duplicate folder names numbered.</value></data>
+  <data name="AlertDuplicateFoldersOne" xml:space="preserve"><value>{0} folder name was numbered.</value></data>
+  <data name="AlertDuplicateFoldersMany" xml:space="preserve"><value>{0} folder names were numbered.</value></data>
+  <data name="AlertNoFolderTagsTitle" xml:space="preserve"><value>Folders without tags.</value></data>
+  <data name="AlertNoFolderTagsOne" xml:space="preserve"><value>{0} folder has no files with the tags used in the folder name and will keep its name.</value></data>
+  <data name="AlertNoFolderTagsMany" xml:space="preserve"><value>{0} folders have no files with the tags used in the folder name and will keep their names.</value></data>
+  <data name="AlertEmptyNamesTitle" xml:space="preserve"><value>Empty names.</value></data>
+  <data name="AlertEmptyNamesOne" xml:space="preserve"><value>{0} item would get an empty name and will keep its current name.</value></data>
+  <data name="AlertEmptyNamesMany" xml:space="preserve"><value>{0} items would get empty names and will keep their current names.</value></data>
+  <data name="DialogTitle" xml:space="preserve"><value>Rename {0}?</value></data>
+  <data name="DialogMessage" xml:space="preserve"><value>This permanently renames them on disk and cannot be undone.</value></data>
+  <data name="DialogDetail" xml:space="preserve"><value>Make sure no other program is using these files.</value></data>
+  <data name="DialogRename" xml:space="preserve"><value>Rename</value></data>
+  <data name="DialogCancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="ApproveAndRename" xml:space="preserve"><value>Approve and rename</value></data>
+  <data name="RenamingItems" xml:space="preserve"><value>Renaming {0}…</value></data>
+  <data name="ResultsGuidance" xml:space="preserve"><value>Renamed items keep their new names on disk.</value></data>
+  <data name="ScanAgain" xml:space="preserve"><value>Scan again</value></data>
+  <data name="CurrentName" xml:space="preserve"><value>Current name</value></data>
+  <data name="NewName" xml:space="preserve"><value>New name</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="SummaryTitle" xml:space="preserve"><value>Rename finished.</value></data>
+  <data name="SummaryMessage" xml:space="preserve"><value>{0} of {1} items renamed, {2} failed, {3} unchanged.</value></data>
+  <data name="SummaryFailedHint" xml:space="preserve"><value>Hover the info icon on a failed row to see why.</value></data>
 </root>

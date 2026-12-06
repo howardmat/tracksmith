@@ -7,7 +7,7 @@
         x:Class="Tracksmith.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding Title}"
-        Width="1000" Height="700" MinWidth="720" MinHeight="480">
+        Width="1000" Height="820" MinWidth="720" MinHeight="560">
   <Window.Styles>
     <Style Selector="Border.card">
       <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
@@ -22,56 +22,179 @@
     <Style Selector="TextBlock.hint">
       <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
     </Style>
+    <Style Selector="ui|FAInfoBar.failed">
+      <Setter Property="Severity" Value="Error" />
+    </Style>
+    <Style Selector="ListBox.stale">
+      <Setter Property="Opacity" Value="0.55" />
+    </Style>
+    <Style Selector="ListBoxItem">
+      <Setter Property="Padding" Value="14,0" />
+      <Setter Property="MinHeight" Value="36" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+    <Style Selector="Border.indented">
+      <Setter Property="Margin" Value="26,0,0,0" />
+    </Style>
+    <Style Selector="TextBlock.folderName">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Path.glyph">
+      <Setter Property="Stretch" Value="None" />
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+    </Style>
+    <Style Selector="Path.mark">
+      <Setter Property="Stroke" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+      <Setter Property="StrokeThickness" Value="1.6" />
+    </Style>
   </Window.Styles>
-  <ScrollViewer>
-    <StackPanel Margin="24" Spacing="12">
-      <Border Classes="card">
-        <StackPanel Spacing="6">
-          <TextBlock Text="{x:Static res:Strings.WorkingFolder}" FontWeight="SemiBold" />
-          <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
-            <TextBox x:Name="FolderBox" Text="{Binding WorkingFolder}"
-                     PlaceholderText="{x:Static res:Strings.FolderPathPlaceholder}"
-                     AutomationProperties.Name="{x:Static res:Strings.WorkingFolder}">
-              <TextBox.KeyBindings>
-                <KeyBinding Gesture="Enter" Command="{Binding ScanCommand}" />
-              </TextBox.KeyBindings>
-            </TextBox>
-            <Button Grid.Column="1" Content="{x:Static res:Strings.Browse}" Command="{Binding BrowseCommand}" />
-            <Button Grid.Column="2" Classes="accent" Content="{x:Static res:Strings.Scan}" Command="{Binding ScanCommand}" />
-            <Button Grid.Column="3" Content="{x:Static res:Strings.CancelScan}" Command="{Binding ScanCancelCommand}"
-                    IsVisible="{Binding IsScanning}" />
-          </Grid>
-          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsScanning}">
-            <ProgressBar IsIndeterminate="True" Width="120" />
-            <TextBlock Classes="hint" Text="{Binding ScanProgressText}" />
+  <Grid RowDefinitions="*,Auto">
+    <Grid Margin="24,24,24,12" RowDefinitions="Auto,*">
+      <StackPanel Spacing="12">
+        <Border Classes="card">
+          <StackPanel Spacing="6">
+            <TextBlock Text="{x:Static res:Strings.WorkingFolder}" FontWeight="SemiBold" />
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+              <TextBox x:Name="FolderBox" Text="{Binding WorkingFolder}"
+                       PlaceholderText="{x:Static res:Strings.FolderPathPlaceholder}"
+                       AutomationProperties.Name="{x:Static res:Strings.WorkingFolder}">
+                <TextBox.KeyBindings>
+                  <KeyBinding Gesture="Enter" Command="{Binding ScanCommand}" />
+                </TextBox.KeyBindings>
+              </TextBox>
+              <Button Grid.Column="1" Content="{x:Static res:Strings.Browse}" Command="{Binding BrowseCommand}" />
+              <Button Grid.Column="2" Classes="accent" Content="{x:Static res:Strings.Scan}" Command="{Binding ScanCommand}" />
+              <Button Grid.Column="3" Content="{x:Static res:Strings.CancelScan}" Command="{Binding ScanCancelCommand}"
+                      IsVisible="{Binding IsScanning}" />
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsScanning}">
+              <ProgressBar IsIndeterminate="True" Width="120" />
+              <TextBlock Classes="hint" Text="{Binding ScanProgressText}" />
+            </StackPanel>
+            <TextBlock Classes="error" Text="{Binding ErrorMessage}" TextWrapping="Wrap"
+                       IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <TextBlock Classes="hint" Text="{Binding StatusMessage}"
+                       IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           </StackPanel>
-          <TextBlock Classes="error" Text="{Binding ErrorMessage}" TextWrapping="Wrap"
-                     IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-          <TextBlock Classes="hint" Text="{Binding StatusMessage}"
-                     IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-        </StackPanel>
-      </Border>
+        </Border>
 
-      <Border Classes="card" IsVisible="{Binding IsPatternSectionVisible}">
-        <StackPanel Spacing="12">
-          <controls:TemplateEditorView DataContext="{Binding FileTemplate}" />
-          <CheckBox IsChecked="{Binding RenameFolders}" Content="{x:Static res:Strings.ChangeFolderName}" />
-          <controls:TemplateEditorView DataContext="{Binding FolderTemplate}" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RenameFolders}" />
-          <DockPanel LastChildFill="False">
-            <Button DockPanel.Dock="Right" Classes="accent" Content="{x:Static res:Strings.Preview}" Command="{Binding PreviewCommand}" />
-            <TextBlock DockPanel.Dock="Right" Classes="error" Margin="0,0,12,0" VerticalAlignment="Center"
-                       Text="{Binding PatternError}" />
-          </DockPanel>
-        </StackPanel>
-      </Border>
+        <Border Classes="card" IsVisible="{Binding IsPatternSectionVisible}">
+          <StackPanel Spacing="12">
+            <controls:TemplateEditorView DataContext="{Binding FileTemplate}" />
+            <CheckBox IsChecked="{Binding RenameFolders}" Content="{x:Static res:Strings.ChangeFolderName}" />
+            <controls:TemplateEditorView DataContext="{Binding FolderTemplate}" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RenameFolders}" />
+            <DockPanel LastChildFill="False">
+              <Button DockPanel.Dock="Right" Classes="accent" Content="{x:Static res:Strings.Preview}" Command="{Binding PreviewCommand}" />
+              <TextBlock DockPanel.Dock="Right" Classes="error" Margin="0,0,12,0" VerticalAlignment="Center"
+                         Text="{Binding PatternError}" />
+            </DockPanel>
+          </StackPanel>
+        </Border>
 
-      <ui:FAInfoBar IsOpen="{Binding IsNoFilesBarOpen, Mode=TwoWay}" IsClosable="True" Severity="Informational"
-                  Title="{x:Static res:Strings.NoAudioTitle}" Message="{Binding NoFilesMessage}" />
-      <ui:FAInfoBar IsOpen="{Binding IsOutOfDateBarOpen, Mode=TwoWay}" IsClosable="True" Severity="Informational"
-                  Title="{x:Static res:Strings.PreviewOutOfDateTitle}" Message="{x:Static res:Strings.PreviewOutOfDateMessage}" />
+        <ui:FAInfoBar IsOpen="{Binding IsNoFilesBarOpen, Mode=TwoWay}" IsClosable="True" Severity="Informational"
+                    Title="{x:Static res:Strings.NoAudioTitle}" Message="{Binding NoFilesMessage}" />
+        <ui:FAInfoBar IsOpen="{Binding IsOutOfDateBarOpen, Mode=TwoWay}" IsClosable="True" Severity="Informational"
+                    Title="{x:Static res:Strings.PreviewOutOfDateTitle}" Message="{x:Static res:Strings.PreviewOutOfDateMessage}" />
+        <ui:FAInfoBar x:Name="SummaryBar" IsOpen="{Binding IsSummaryBarOpen, Mode=TwoWay}" IsClosable="True" Severity="Success"
+                    Classes.failed="{Binding SummaryHasFailures}"
+                    Title="{x:Static res:Strings.SummaryTitle}" Message="{Binding SummaryMessage}" />
+        <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto" IsVisible="{Binding HasAlertBars}">
+          <ItemsControl x:Name="AlertBarList" ItemsSource="{Binding AlertBars}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Spacing="6" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:AlertBarViewModel">
+                <ui:FAInfoBar IsOpen="{Binding IsOpen, Mode=TwoWay}" IsClosable="True" Severity="Warning"
+                            Title="{Binding Title}" Message="{Binding Message}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </StackPanel>
 
-      <TextBlock Classes="hint" HorizontalAlignment="Center" Margin="0,24" Text="{Binding GuidanceText}"
-                 IsVisible="{Binding GuidanceText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-    </StackPanel>
-  </ScrollViewer>
+      <Grid Grid.Row="1" Margin="0,12,0,0">
+        <TextBlock Classes="hint" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding GuidanceText}"
+                   IsVisible="{Binding !IsListVisible}" />
+        <Border Classes="card" Padding="0" ClipToBounds="True" IsVisible="{Binding IsListVisible}">
+          <Grid RowDefinitions="Auto,*">
+            <Grid ColumnDefinitions="*,24,*,170" Margin="14,8" ColumnSpacing="8">
+              <TextBlock Classes="hint" Text="{x:Static res:Strings.CurrentName}" />
+              <TextBlock Grid.Column="2" Classes="hint" Text="{x:Static res:Strings.NewName}" />
+              <TextBlock Grid.Column="3" Classes="hint" Text="{x:Static res:Strings.Status}" />
+            </Grid>
+            <ListBox x:Name="RowList" Grid.Row="1" ItemsSource="{Binding Rows}" Classes.stale="{Binding IsPreviewOutOfDate}"
+                     Background="Transparent" BorderThickness="0,1,0,0"
+                     BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:RenameRowViewModel">
+                  <Grid ColumnDefinitions="*,24,*,170" ColumnSpacing="8">
+                    <Border Classes.indented="{Binding IsIndented}">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Path Classes="glyph" IsVisible="{Binding IsFolder}" Fill="#ffc83d" Stroke="#d99a00"
+                              Data="M1.5,4 A1,1 0 0 1 2.5,3 L6.1,3 L7.6,4.6 L13.5,4.6 A1,1 0 0 1 14.5,5.6 L14.5,12.5 A1,1 0 0 1 13.5,13.5 L2.5,13.5 A1,1 0 0 1 1.5,12.5 Z" />
+                        <Path Classes="glyph" IsVisible="{Binding !IsFolder}" Stroke="{DynamicResource TextFillColorSecondaryBrush}"
+                              StrokeThickness="1.3" Fill="{DynamicResource TextFillColorSecondaryBrush}"
+                              Data="M6,12 L6,3.6 L13,2.2 L13,10.5 M3.2,12 A1.7,1.7 0 1 0 6.6,12 A1.7,1.7 0 1 0 3.2,12 M10,10.6 A1.7,1.7 0 1 0 13.4,10.6 A1.7,1.7 0 1 0 10,10.6" />
+                        <TextBlock Classes.folderName="{Binding IsFolder}" Text="{Binding CurrentName}" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding CurrentName}" />
+                      </StackPanel>
+                    </Border>
+                    <Path Grid.Column="1" Classes="glyph" IsVisible="{Binding ChangesName}" Stroke="{DynamicResource TextFillColorSecondaryBrush}"
+                          StrokeThickness="1.3" Data="M1,8 L12,8 M8,4 L12,8 L8,12" HorizontalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{Binding ProposedName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding ProposedName}" Classes.hint="{Binding !ChangesName}" />
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                      <Panel IsVisible="{Binding IsRenamed}">
+                        <Ellipse Width="16" Height="16" Fill="{DynamicResource SystemFillColorSuccessBrush}" />
+                        <Path Classes="glyph mark" Data="M4.6,8.2 L6.8,10.4 L11.4,5.6" />
+                      </Panel>
+                      <Panel IsVisible="{Binding IsFailed}">
+                        <Ellipse Width="16" Height="16" Fill="{DynamicResource SystemFillColorCriticalBrush}" />
+                        <Path Classes="glyph mark" Data="M5.3,5.3 L10.7,10.7 M10.7,5.3 L5.3,10.7" />
+                      </Panel>
+                      <Panel IsVisible="{Binding IsUnchanged}">
+                        <Ellipse Width="16" Height="16" Stroke="{DynamicResource TextFillColorSecondaryBrush}" StrokeThickness="1.3" />
+                        <Path Classes="glyph" Stroke="{DynamicResource TextFillColorSecondaryBrush}" StrokeThickness="1.5" Data="M5,8 L11,8" />
+                      </Panel>
+                      <Panel IsVisible="{Binding IsWarning}">
+                        <Path Classes="glyph" Fill="{DynamicResource SystemFillColorCautionBrush}" Data="M8,1.2 L15.2,14.2 L0.8,14.2 Z" />
+                        <Path Classes="glyph mark" Data="M8,6 L8,10 M8,11.6 L8,12.5" />
+                      </Panel>
+                      <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center" FontSize="13" />
+                      <Border IsVisible="{Binding HasReason}" Focusable="True" Background="Transparent"
+                              ToolTip.Tip="{Binding Reason}" AutomationProperties.Name="{Binding Reason}">
+                        <Panel>
+                          <Ellipse Width="16" Height="16" Stroke="{DynamicResource TextFillColorSecondaryBrush}" StrokeThickness="1.3" />
+                          <Path Classes="glyph" Stroke="{DynamicResource TextFillColorSecondaryBrush}" StrokeThickness="1.5" Data="M8,7 L8,11.5 M8,4.6 L8,5.4" />
+                        </Panel>
+                      </Border>
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+
+    <Border Grid.Row="1" Padding="24,14" IsVisible="{Binding IsListVisible}"
+            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="14" MinHeight="34">
+        <TextBlock Classes="hint" VerticalAlignment="Center" Text="{Binding GuidanceText}" />
+        <ProgressBar Grid.Column="1" Width="240" VerticalAlignment="Center" IsVisible="{Binding IsRenaming}"
+                     Minimum="0" Maximum="{Binding RenameProgressMaximum}" Value="{Binding RenameProgressValue}" />
+        <Button x:Name="ApproveButton" Grid.Column="2" Classes="accent" Content="{x:Static res:Strings.ApproveAndRename}"
+                Command="{Binding ApproveCommand}" IsVisible="{Binding IsApproveVisible}" />
+        <Button x:Name="ScanAgainButton" Grid.Column="2" Content="{x:Static res:Strings.ScanAgain}"
+                Command="{Binding ScanCommand}" IsVisible="{Binding IsCompleted}" />
+      </Grid>
+    </Border>
+  </Grid>
 </Window>
