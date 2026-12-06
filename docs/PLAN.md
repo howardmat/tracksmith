@@ -92,7 +92,7 @@ tests to write first, and done-when criteria per phase.
 - Trimming and Native AOT were measured and not adopted: `docs/decisions/0003-trimming-and-native-aot.md`.
 - The builds are unsigned (Q19). The macOS build relies on the ad-hoc signature the .NET SDK gives the executable; no Developer ID signing or notarization is done.
 
-## Release step (last step of Phase 7; not done yet)
+## Release step (done: first release v0.1.14; README download section applied)
 1. Check main is green and `package-smoke` passed on the last merged pull request.
 2. `gh variable set RELEASES_ENABLED --body true`, then `gh workflow run release.yml`. This makes the first GitHub Release (0.1.N) with the four assets.
 3. Download each asset on a fresh machine of that OS, open it, rename a sample library, and check the README steps below.
