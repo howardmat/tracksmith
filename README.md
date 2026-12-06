@@ -5,7 +5,23 @@ from their tags. See every new name before anything changes.
 
 ## Download
 
-No release yet. The first build is published when version 1 is complete.
+**[Get the latest release](https://github.com/howardmat/tracksmith/releases/latest).**
+A new build is published every time a pull request is merged into `main`.
+
+| Platform | Download |
+| --- | --- |
+| Windows 10 and 11 (x64) | [tracksmith-win-x64.zip](https://github.com/howardmat/tracksmith/releases/latest/download/tracksmith-win-x64.zip) |
+| macOS, Apple silicon | [tracksmith-osx-arm64.zip](https://github.com/howardmat/tracksmith/releases/latest/download/tracksmith-osx-arm64.zip) |
+| macOS, Intel | [tracksmith-osx-x64.zip](https://github.com/howardmat/tracksmith/releases/latest/download/tracksmith-osx-x64.zip) |
+| Linux (x64) | [tracksmith-linux-x64.tar.gz](https://github.com/howardmat/tracksmith/releases/latest/download/tracksmith-linux-x64.tar.gz) |
+
+No .NET install is needed. Builds are not code-signed yet:
+
+- **Windows:** unzip, then run `Tracksmith.exe`. If SmartScreen appears, choose *More info*, then *Run anyway*.
+- **macOS:** unzip and move `Tracksmith.app` to Applications. Open it once, then allow it in
+  *System Settings > Privacy & Security > Open Anyway*.
+- **Linux:** `tar -xzf tracksmith-linux-x64.tar.gz && ./Tracksmith/Tracksmith`. Run `./Tracksmith/install.sh`
+  to add it to your application menu. It needs the usual desktop libraries (X11 or XWayland, fontconfig).
 
 ## What it does
 
