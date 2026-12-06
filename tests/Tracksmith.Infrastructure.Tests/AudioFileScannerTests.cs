@@ -135,7 +135,7 @@ public class AudioFileScannerTests
         var hiddenRoot = MockUnixSupport.Path(@"C:\.music");
         _fs.AddFile(_fs.Path.Combine(hiddenRoot, "song.mp3"), new MockFileData("x"));
 
-        var result = await Scanner().ScanAsync(@"C:\.music", null, TestContext.Current.CancellationToken);
+        var result = await Scanner().ScanAsync(hiddenRoot, null, TestContext.Current.CancellationToken);
 
         result.AudioFileCount.ShouldBe(1);
     }
