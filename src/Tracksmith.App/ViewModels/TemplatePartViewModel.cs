@@ -10,9 +10,12 @@ namespace Tracksmith.App.ViewModels;
 public abstract class TemplatePartViewModel : ObservableObject;
 
 /// <summary>Editable text between chips. Line breaks cannot be part of a file name, so they become spaces.</summary>
-public sealed class LiteralPartViewModel : TemplatePartViewModel
+public sealed class LiteralPartViewModel(string accessibleName) : TemplatePartViewModel
 {
     private string _text = string.Empty;
+
+    /// <summary>Gets the name a screen reader announces for this text box.</summary>
+    public string AccessibleName { get; } = accessibleName;
 
     /// <summary>Gets or sets the text, used exactly as typed (N1): braces are ordinary characters.</summary>
     public string Text

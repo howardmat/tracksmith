@@ -52,6 +52,10 @@ internal static class Strings
 
     public static string NothingWillBeRenamed => Get(nameof(NothingWillBeRenamed));
 
+    public static string TemplateTextPart(string label) => Format(nameof(TemplateTextPart), label);
+
+    public static string RowNewName(string name) => Format(nameof(RowNewName), name);
+
     public static string RemoveChip(string tagName) => Format(nameof(RemoveChip), tagName);
 
     public static string NoAudioMessage(string folder) => Format(nameof(NoAudioMessage), folder);
