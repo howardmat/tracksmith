@@ -31,7 +31,7 @@ public class MainWindowTests
     [AvaloniaFact]
     public void Main_window_opens_with_the_app_title()
     {
-        var window = new MainWindow { DataContext = new MainWindowViewModel(NSubstitute.Substitute.For<Tracksmith.App.Services.IFolderPicker>(), NSubstitute.Substitute.For<Tracksmith.Core.IAudioFileScanner>()) };
+        var window = new MainWindow { DataContext = new MainWindowViewModel(NSubstitute.Substitute.For<Tracksmith.App.Services.IFolderPicker>(), NSubstitute.Substitute.For<Tracksmith.Core.IAudioFileScanner>(), NSubstitute.Substitute.For<Tracksmith.Core.IRenameExecutor>(), NSubstitute.Substitute.For<Tracksmith.App.Services.IDialogService>()) };
 
         window.Show();
 

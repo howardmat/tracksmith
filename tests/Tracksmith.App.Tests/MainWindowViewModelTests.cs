@@ -14,7 +14,7 @@ public class MainWindowViewModelTests
     private readonly IFolderPicker _picker = Substitute.For<IFolderPicker>();
     private readonly IAudioFileScanner _scanner = Substitute.For<IAudioFileScanner>();
 
-    private MainWindowViewModel Create() => new(_picker, _scanner);
+    private MainWindowViewModel Create() => new(_picker, _scanner, Substitute.For<IRenameExecutor>(), Substitute.For<IDialogService>());
 
     private static ScanResult ResultWith(string root, int files)
     {

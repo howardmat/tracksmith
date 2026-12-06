@@ -18,6 +18,7 @@ Update this file when behaviour, commands or structure change.
 3. Rename planning: planner, duplicate resolver, alerts. Done, PR #5
 4. Rename execution: two-pass safe renames, per-item outcomes. Done, PR #6
 5. Main screen: folder, scan, pattern editors (TemplateBox). Done, PRs #7 and #8
+6. Preview, approve, results: list, alert bars, confirmation, progress, summary. Done, PR #9
 6. Preview, approve, results
 7. Polish and distribution; first release
 
@@ -61,7 +62,7 @@ tests to write first, and done-when criteria per phase.
 - TemplateBox approach: a wrap panel of text boxes and chips, not one TextBox with overlays; see `docs/decisions/0002-templatebox-approach.md`.
 - `TemplateEditorViewModel` (one class, used for the file and the folder pattern) keeps `Parts` as text, chip, text, ..., text, so every caret lies in a text box and removing a chip joins its neighbours. API: `Template` (a Core `NameTemplate`), `IsEmpty`, `SetTemplate`, `InsertTag(TagField)` (at the caret remembered by the view, else at the end), `RemoveChip*`, `Tags` (one `TagOption` with an `Insert` command per `TagField`), events `TemplateChanged` (user edits only) and `FocusRequested`. Typed `{title}` stays a `LiteralSegment` (N1); line breaks become spaces.
 - `TemplateBox` forwards Backspace and Delete at a text box edge to remove the neighbouring chip, and Left and Right to move across chips. `TemplateEditorView` adds the label and the Insert tag `DropDownButton` with a `MenuFlyout`.
-- `MainWindowViewModel(IFolderPicker, IAudioFileScanner)` owns `MainWindowState` (Idle, Scanning, NoFiles, Scanned, Previewed, Confirming, Renaming, Completed; the last three are declared for Phase 6). Commands: `BrowseCommand`, `ScanCommand` (with `ScanCancelCommand`, progress in `ScanProgressText`), `PreviewCommand`. They enable from `State` and `WorkingFolder`.
+- `MainWindowViewModel(IFolderPicker, IAudioFileScanner)` owns `MainWindowState` (Idle, Scanning, NoFiles, Scanned, Previewed, Confirming, Renaming, Completed). Commands: `BrowseCommand`, `ScanCommand` (with `ScanCancelCommand`, progress in `ScanProgressText`), `PreviewCommand`. They enable from `State` and `WorkingFolder`.
 - Scan: a missing folder (`DirectoryNotFoundException` from the scanner, so the view model never touches the disk) shows `ErrorMessage` and stays Idle; zero audio files go to NoFiles and open the closable `IsNoFilesBarOpen` bar; cancelling returns to Idle with a message.
 - Preview runs `RenamePlanner` and keeps the result in `Plan`; folders are planned only when `RenameFolders` is on (off by default). Editing either pattern, or the checkbox, in Previewed returns to Scanned with `IsPreviewOutOfDate` and `IsOutOfDateBarOpen` set; the stale `Plan` is kept for Phase 6. A new Scan clears the plan. An empty pattern is a `PatternError`, not a plan.
 - Phase 6 builds on `Plan`, `State`, `GuidanceText` (where the list goes) and `IsPreviewOutOfDate`; `IRenameExecutor` is already registered.
@@ -69,3 +70,11 @@ tests to write first, and done-when criteria per phase.
 - User-facing text is in `src/Tracksmith.App/Resources/Strings.resx`, read through the internal `Strings` class (`x:Static` in XAML).
 - FluentAvalonia 3 names its info bar `FAInfoBar` (namespace `FluentAvalonia.UI.Controls`).
 - The default patterns are `{track number} {title}` and `{album artist} - {album} ({year})` until Phase 7 remembers the last ones (Q18).
+
+## Phase 6 notes
+- `MainWindowViewModel(IFolderPicker, IAudioFileScanner, IRenameExecutor, IDialogService)`. `Rows` (`RenameRowViewModel`, one per plan item in plan order, folder rows before their files; folders appear only when "Change folder name" is on) and `AlertBars` (`AlertBarViewModel`, one per `RenameAlertKind` in `plan.Alerts`) are rebuilt on every Preview, which is how a closed alert returns only if it still applies (A3). `AlertBarViewModel.IsOpen` is two-way with the `FAInfoBar`, so closing a bar touches nothing else (A1, A2).
+- A stale plan (pattern edited after Preview) keeps its rows, shown dimmed, with Approve visible but disabled; Preview refreshes them.
+- `ApproveCommand` (enabled only in Previewed with at least one change): state Confirming while the dialog is open (Cancel goes back to Previewed and calls nothing), Renaming while `IRenameExecutor.ExecuteAsync` runs (progress in `RenameProgressValue` and `RenameProgressMaximum`), then Completed. On completion `Result` is set, the rows are rebuilt from the outcomes (green check, red X, grey for unchanged; the reason is a tooltip on an info icon), `SummaryMessage` and `SummaryHasFailures` fill the closable summary bar, and `WorkingFolder` follows renamed folders via `RenameResult.CurrentPathOf` (Q15). Scan again from Completed (the `ScanCommand`) starts over.
+- `IDialogService.ConfirmAsync(ConfirmationRequest, CancellationToken)` keeps dialogs out of view models. `ContentDialogService` implements it with `FAContentDialog` (FluentAvalonia 3 prefix `FA`) over the main window; Cancel is the default button so Enter never renames.
+- The list is a `ListBox` (virtualizing); status glyphs are plain `Path` shapes, so no icon font or symbol enum is needed. The window is taller by default (820) so the list has room under the pattern card; it is not scrollable as a whole, because that would stop the list from virtualizing.
+- Tests: `PreviewResultsViewModelTests` (state, alerts, dialog, outcomes, summary), `PreviewResultsViewTests` (headless end-to-end over a temporary copy of the fixture files, linked into the App test output by the csproj, then deleted). Headless drawing is off in `TestApp`, so screenshots need `UseSkia()` temporarily.

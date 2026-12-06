@@ -8,12 +8,14 @@ namespace Tracksmith.App.ViewModels;
 
 /// <summary>
 /// The main screen. <see cref="State"/> is the single source of truth for what is showing and which commands
-/// are enabled; Phase 6 adds the preview list, approval and the rename on top of it.
+/// are enabled: the scan, the preview list, the approval dialog, the rename and its results all hang off it.
 /// </summary>
 public partial class MainWindowViewModel : ObservableObject
 {
     private readonly IFolderPicker _folderPicker;
     private readonly IAudioFileScanner _scanner;
+    private readonly IRenameExecutor _executor;
+    private readonly IDialogService _dialogs;
     private ScanResult? _scan;
 
     [ObservableProperty]
@@ -23,8 +25,8 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private string _workingFolder = string.Empty;
 
-    [NotifyPropertyChangedFor(nameof(IsPatternSectionVisible), nameof(GuidanceText), nameof(IsScanning))]
-    [NotifyCanExecuteChangedFor(nameof(ScanCommand), nameof(PreviewCommand), nameof(BrowseCommand))]
+    [NotifyPropertyChangedFor(nameof(IsPatternSectionVisible), nameof(GuidanceText), nameof(IsScanning), nameof(IsApproveVisible), nameof(IsRenaming), nameof(IsCompleted))]
+    [NotifyCanExecuteChangedFor(nameof(ScanCommand), nameof(PreviewCommand), nameof(BrowseCommand), nameof(ApproveCommand))]
     [ObservableProperty]
     private MainWindowState _state = MainWindowState.Idle;
 
@@ -56,14 +58,43 @@ public partial class MainWindowViewModel : ObservableObject
     private bool _isOutOfDateBarOpen;
 
     [NotifyPropertyChangedFor(nameof(GuidanceText))]
+    [NotifyCanExecuteChangedFor(nameof(ApproveCommand))]
     [ObservableProperty]
     private RenamePlan? _plan;
 
+    [NotifyPropertyChangedFor(nameof(IsListVisible), nameof(IsApproveVisible))]
+    [ObservableProperty]
+    private IReadOnlyList<RenameRowViewModel> _rows = [];
+
+    [NotifyPropertyChangedFor(nameof(HasAlertBars))]
+    [ObservableProperty]
+    private IReadOnlyList<AlertBarViewModel> _alertBars = [];
+
+    [ObservableProperty]
+    private RenameResult? _result;
+
+    [ObservableProperty]
+    private bool _isSummaryBarOpen;
+
+    [ObservableProperty]
+    private bool _summaryHasFailures;
+
+    [ObservableProperty]
+    private string? _summaryMessage;
+
+    [ObservableProperty]
+    private int _renameProgressValue;
+
+    [ObservableProperty]
+    private int _renameProgressMaximum = 1;
+
     /// <summary>Initializes the screen with the file and folder patterns set to useful defaults.</summary>
-    public MainWindowViewModel(IFolderPicker folderPicker, IAudioFileScanner scanner)
+    public MainWindowViewModel(IFolderPicker folderPicker, IAudioFileScanner scanner, IRenameExecutor executor, IDialogService dialogs)
     {
         _folderPicker = folderPicker;
         _scanner = scanner;
+        _executor = executor;
+        _dialogs = dialogs;
         FileTemplate = new TemplateEditorViewModel(Strings.FileName);
         FolderTemplate = new TemplateEditorViewModel(Strings.FolderName);
         FileTemplate.SetTemplate(new NameTemplate([new PlaceholderSegment(TagField.TrackNumber), new LiteralSegment(" "), new PlaceholderSegment(TagField.Title)]));
@@ -82,6 +113,21 @@ public partial class MainWindowViewModel : ObservableObject
     /// <summary>Gets whether the pattern editors and the Preview button show: from the first successful scan on.</summary>
     public bool IsPatternSectionVisible => State is not (MainWindowState.Idle or MainWindowState.Scanning or MainWindowState.NoFiles);
 
+    /// <summary>Gets whether the list of rows shows: from the first preview until the next scan.</summary>
+    public bool IsListVisible => Rows.Count > 0;
+
+    /// <summary>Gets whether any alert bars are listed, open or closed.</summary>
+    public bool HasAlertBars => AlertBars.Count > 0;
+
+    /// <summary>Gets whether the footer offers Approve: while a preview is showing, even a stale one that cannot be approved.</summary>
+    public bool IsApproveVisible => IsListVisible && State is MainWindowState.Scanned or MainWindowState.Previewed or MainWindowState.Confirming;
+
+    /// <summary>Gets whether the footer shows the rename progress bar.</summary>
+    public bool IsRenaming => State == MainWindowState.Renaming;
+
+    /// <summary>Gets whether the rename has finished.</summary>
+    public bool IsCompleted => State == MainWindowState.Completed;
+
     /// <summary>Gets whether a scan is running.</summary>
     public bool IsScanning => State == MainWindowState.Scanning;
 
@@ -91,14 +137,18 @@ public partial class MainWindowViewModel : ObservableObject
         MainWindowState.Idle => Strings.GuidanceIdle,
         MainWindowState.NoFiles => Strings.GuidanceNoFiles,
         MainWindowState.Scanned => Strings.GuidanceScanned,
-        MainWindowState.Previewed when Plan is not null => PreviewSummary(Plan),
+        MainWindowState.Previewed or MainWindowState.Confirming when Plan is not null => PreviewSummary(Plan),
+        MainWindowState.Renaming when Plan is not null => Strings.RenamingItems(ItemsText(Plan)),
+        MainWindowState.Completed => Strings.ResultsGuidance,
         _ => null,
     };
 
     private bool CanScan() => !string.IsNullOrWhiteSpace(WorkingFolder)
         && State is not (MainWindowState.Scanning or MainWindowState.Confirming or MainWindowState.Renaming);
 
-    private bool CanBrowse() => State is not MainWindowState.Scanning;
+    private bool CanBrowse() => State is not (MainWindowState.Scanning or MainWindowState.Confirming or MainWindowState.Renaming);
+
+    private bool CanApprove() => State == MainWindowState.Previewed && Plan?.Changes.Any() == true;
 
     private bool CanPreview() => State is MainWindowState.Scanned or MainWindowState.Previewed;
 
@@ -153,10 +203,76 @@ public partial class MainWindowViewModel : ObservableObject
         }
 
         Plan = RenamePlanner.Plan(_scan, FileTemplate.Template, RenameFolders ? FolderTemplate.Template : null);
+        ShowPlan(Plan);
         IsPreviewOutOfDate = false;
         IsOutOfDateBarOpen = false;
         State = MainWindowState.Previewed;
     }
+
+    [RelayCommand(CanExecute = nameof(CanApprove))]
+    private async Task ApproveAsync(CancellationToken cancellationToken)
+    {
+        if (Plan is not { } plan || _scan is not { } scan)
+        {
+            return;
+        }
+
+        State = MainWindowState.Confirming;
+        if (!await ConfirmAsync(plan, cancellationToken))
+        {
+            State = MainWindowState.Previewed;
+            return;
+        }
+
+        RenameProgressValue = 0;
+        RenameProgressMaximum = Math.Max(1, plan.Changes.Count());
+        State = MainWindowState.Renaming;
+        var progress = new Progress<RenameProgress>(report =>
+        {
+            RenameProgressMaximum = Math.Max(1, report.Total);
+            RenameProgressValue = report.Completed;
+        });
+        ShowResult(scan, await _executor.ExecuteAsync(plan, progress, cancellationToken));
+    }
+
+    private async Task<bool> ConfirmAsync(RenamePlan plan, CancellationToken cancellationToken)
+    {
+        var request = new ConfirmationRequest(Strings.DialogTitle(ItemsText(plan)), Strings.DialogMessage, Strings.DialogDetail, Strings.DialogRename, Strings.DialogCancel);
+        try
+        {
+            return await _dialogs.ConfirmAsync(request, cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            return false;
+        }
+    }
+
+    // Closed alerts come back here, because every Preview builds fresh bars from the plan: only alerts that
+    // still apply return (A3).
+    private void ShowPlan(RenamePlan plan)
+    {
+        var hasFolders = plan.Items.Any(item => item.Kind == RenameItemKind.Folder);
+        Rows = [.. plan.Items.Select(item => new RenameRowViewModel(item, null, hasFolders))];
+        AlertBars = [.. plan.Alerts.Select(alert => new AlertBarViewModel(alert))];
+    }
+
+    private void ShowResult(ScanResult scan, RenameResult result)
+    {
+        var hasFolders = result.Outcomes.Any(o => o.Item.Kind == RenameItemKind.Folder);
+        Result = result;
+        Rows = [.. result.Outcomes.Select(o => new RenameRowViewModel(o.Item, o, hasFolders))];
+        AlertBars = [];
+        SummaryHasFailures = result.Summary.Failed > 0;
+        SummaryMessage = SummaryText(result.Summary);
+        IsSummaryBarOpen = true;
+        // Q15: the working folder may itself have been renamed.
+        WorkingFolder = result.CurrentPathOf(scan.RootPath);
+        State = MainWindowState.Completed;
+    }
+
+    private static string SummaryText(RenameSummary summary) =>
+        summary.Failed > 0 ? $"{Strings.SummaryMessage(summary)} {Strings.SummaryFailedHint}" : Strings.SummaryMessage(summary);
 
     partial void OnRenameFoldersChanged(bool value) => OnPatternChanged();
 
@@ -164,6 +280,11 @@ public partial class MainWindowViewModel : ObservableObject
     {
         _scan = null;
         Plan = null;
+        Rows = [];
+        AlertBars = [];
+        Result = null;
+        IsSummaryBarOpen = false;
+        SummaryMessage = null;
         ErrorMessage = null;
         StatusMessage = null;
         ScanProgressText = null;
@@ -203,7 +324,7 @@ public partial class MainWindowViewModel : ObservableObject
         PatternError = null;
         if (State == MainWindowState.Previewed)
         {
-            // The stale plan is kept so Phase 6 can still show it greyed out until the next Preview.
+            // The stale plan and its rows are kept, shown dimmed, until the next Preview.
             IsPreviewOutOfDate = true;
             IsOutOfDateBarOpen = true;
             State = MainWindowState.Scanned;
@@ -220,17 +341,19 @@ public partial class MainWindowViewModel : ObservableObject
         return RenameFolders && FolderTemplate.IsEmpty ? Strings.PatternRequiredFolder : null;
     }
 
-    private static string PreviewSummary(RenamePlan plan)
+    private static string PreviewSummary(RenamePlan plan) =>
+        plan.Changes.Any() ? Strings.WillBeRenamed(ItemsText(plan)) : Strings.NothingWillBeRenamed;
+
+    private static string ItemsText(RenamePlan plan)
     {
         var changes = plan.Changes.ToList();
         var files = changes.Count(item => item.Kind == RenameItemKind.File);
         var folders = changes.Count(item => item.Kind == RenameItemKind.Folder);
         return (files, folders) switch
         {
-            (0, 0) => Strings.NothingWillBeRenamed,
-            (_, 0) => Strings.WillBeRenamed(Strings.AudioFiles(files)),
-            (0, _) => Strings.WillBeRenamed(Strings.Folders(folders)),
-            _ => Strings.WillBeRenamed(Strings.ListAnd(Strings.AudioFiles(files), Strings.Folders(folders))),
+            (_, 0) => Strings.AudioFiles(files),
+            (0, _) => Strings.Folders(folders),
+            _ => Strings.ListAnd(Strings.AudioFiles(files), Strings.Folders(folders)),
         };
     }
 }

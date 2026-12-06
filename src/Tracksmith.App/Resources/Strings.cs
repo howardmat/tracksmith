@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Resources;
+using Tracksmith.App.ViewModels;
+using Tracksmith.Core;
 
 namespace Tracksmith.App.Resources;
 
@@ -69,6 +71,62 @@ internal static class Strings
     public static string AudioFiles(int count) => Format(count == 1 ? "AudioFileOne" : "AudioFileMany", count);
 
     public static string Folders(int count) => Format(count == 1 ? "FolderOne" : "FolderMany", count);
+
+    public static string KeepsCurrentName => Get(nameof(KeepsCurrentName));
+
+    public static string ReasonEmptyName => Get(nameof(ReasonEmptyName));
+
+    public static string DialogMessage => Get(nameof(DialogMessage));
+
+    public static string DialogDetail => Get(nameof(DialogDetail));
+
+    public static string DialogRename => Get(nameof(DialogRename));
+
+    public static string DialogCancel => Get(nameof(DialogCancel));
+
+    public static string ApproveAndRename => Get(nameof(ApproveAndRename));
+
+    public static string ResultsGuidance => Get(nameof(ResultsGuidance));
+
+    public static string ScanAgain => Get(nameof(ScanAgain));
+
+    public static string CurrentName => Get(nameof(CurrentName));
+
+    public static string NewName => Get(nameof(NewName));
+
+    public static string Status => Get(nameof(Status));
+
+    public static string SummaryTitle => Get(nameof(SummaryTitle));
+
+    public static string SummaryFailedHint => Get(nameof(SummaryFailedHint));
+
+    public static string ReasonNumbered(bool folder) => Get(folder ? "ReasonNumberedFolder" : "ReasonNumberedFile");
+
+    public static string ReasonMissingTags(string fields) => Format(nameof(ReasonMissingTags), fields);
+
+    public static string ReasonNoTaggedFiles(string fields) => Format(nameof(ReasonNoTaggedFiles), fields);
+
+    public static string StatusLabel(RowStatus status) => Get($"Status{status}");
+
+    public static string AlertTitle(RenameAlertKind kind) => Get($"Alert{AlertKey(kind)}Title");
+
+    public static string AlertMessage(RenameAlertKind kind, int count) => Format($"Alert{AlertKey(kind)}{(count == 1 ? "One" : "Many")}", count);
+
+    public static string DialogTitle(string items) => Format(nameof(DialogTitle), items);
+
+    public static string RenamingItems(string items) => Format(nameof(RenamingItems), items);
+
+    public static string SummaryMessage(RenameSummary summary) =>
+        Format(nameof(SummaryMessage), summary.Renamed, summary.Renamed + summary.Failed, summary.Failed, summary.Unchanged);
+
+    private static string AlertKey(RenameAlertKind kind) => kind switch
+    {
+        RenameAlertKind.DuplicateFileNames => "DuplicateFiles",
+        RenameAlertKind.MissingTags => "MissingTags",
+        RenameAlertKind.DuplicateFolderNames => "DuplicateFolders",
+        RenameAlertKind.FoldersWithoutTags => "NoFolderTags",
+        _ => "EmptyNames",
+    };
 
     private static string Format(string name, params object[] args) =>
         string.Format(CultureInfo.CurrentCulture, Get(name), args);

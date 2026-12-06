@@ -30,7 +30,7 @@ public class MainWindowViewTests
         var result = new ScanResult(Root, [new ScannedFolder(Root, audio, [])], []);
         _scanner.ScanAsync(Arg.Any<string>(), Arg.Any<IProgress<ScanProgress>?>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult(result));
-        var vm = new MainWindowViewModel(Substitute.For<IFolderPicker>(), _scanner);
+        var vm = new MainWindowViewModel(Substitute.For<IFolderPicker>(), _scanner, Substitute.For<IRenameExecutor>(), Substitute.For<IDialogService>());
         var window = new Views.MainWindow { DataContext = vm };
         window.Show();
         return (window, vm);
