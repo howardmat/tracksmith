@@ -1,8 +1,77 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:FluentAvalonia.UI.Controls"
         xmlns:vm="using:Tracksmith.App.ViewModels"
+        xmlns:res="using:Tracksmith.App.Resources"
+        xmlns:controls="using:Tracksmith.App.Controls"
         x:Class="Tracksmith.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding Title}"
-        Width="1000" Height="700">
+        Width="1000" Height="700" MinWidth="720" MinHeight="480">
+  <Window.Styles>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="16" />
+    </Style>
+    <Style Selector="TextBlock.error">
+      <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+    </Style>
+    <Style Selector="TextBlock.hint">
+      <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+    </Style>
+  </Window.Styles>
+  <ScrollViewer>
+    <StackPanel Margin="24" Spacing="12">
+      <Border Classes="card">
+        <StackPanel Spacing="6">
+          <TextBlock Text="{x:Static res:Strings.WorkingFolder}" FontWeight="SemiBold" />
+          <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+            <TextBox x:Name="FolderBox" Text="{Binding WorkingFolder}"
+                     PlaceholderText="{x:Static res:Strings.FolderPathPlaceholder}"
+                     AutomationProperties.Name="{x:Static res:Strings.WorkingFolder}">
+              <TextBox.KeyBindings>
+                <KeyBinding Gesture="Enter" Command="{Binding ScanCommand}" />
+              </TextBox.KeyBindings>
+            </TextBox>
+            <Button Grid.Column="1" Content="{x:Static res:Strings.Browse}" Command="{Binding BrowseCommand}" />
+            <Button Grid.Column="2" Classes="accent" Content="{x:Static res:Strings.Scan}" Command="{Binding ScanCommand}" />
+            <Button Grid.Column="3" Content="{x:Static res:Strings.CancelScan}" Command="{Binding ScanCancelCommand}"
+                    IsVisible="{Binding IsScanning}" />
+          </Grid>
+          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsScanning}">
+            <ProgressBar IsIndeterminate="True" Width="120" />
+            <TextBlock Classes="hint" Text="{Binding ScanProgressText}" />
+          </StackPanel>
+          <TextBlock Classes="error" Text="{Binding ErrorMessage}" TextWrapping="Wrap"
+                     IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <TextBlock Classes="hint" Text="{Binding StatusMessage}"
+                     IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card" IsVisible="{Binding IsPatternSectionVisible}">
+        <StackPanel Spacing="12">
+          <controls:TemplateEditorView DataContext="{Binding FileTemplate}" />
+          <CheckBox IsChecked="{Binding RenameFolders}" Content="{x:Static res:Strings.ChangeFolderName}" />
+          <controls:TemplateEditorView DataContext="{Binding FolderTemplate}" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RenameFolders}" />
+          <DockPanel LastChildFill="False">
+            <Button DockPanel.Dock="Right" Classes="accent" Content="{x:Static res:Strings.Preview}" Command="{Binding PreviewCommand}" />
+            <TextBlock DockPanel.Dock="Right" Classes="error" Margin="0,0,12,0" VerticalAlignment="Center"
+                       Text="{Binding PatternError}" />
+          </DockPanel>
+        </StackPanel>
+      </Border>
+
+      <ui:FAInfoBar IsOpen="{Binding IsNoFilesBarOpen, Mode=TwoWay}" IsClosable="True" Severity="Informational"
+                  Title="{x:Static res:Strings.NoAudioTitle}" Message="{Binding NoFilesMessage}" />
+      <ui:FAInfoBar IsOpen="{Binding IsOutOfDateBarOpen, Mode=TwoWay}" IsClosable="True" Severity="Informational"
+                  Title="{x:Static res:Strings.PreviewOutOfDateTitle}" Message="{x:Static res:Strings.PreviewOutOfDateMessage}" />
+
+      <TextBlock Classes="hint" HorizontalAlignment="Center" Margin="0,24" Text="{Binding GuidanceText}"
+                 IsVisible="{Binding GuidanceText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    </StackPanel>
+  </ScrollViewer>
 </Window>

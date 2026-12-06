@@ -17,6 +17,10 @@ No release yet. The first build is published when version 1 is complete.
    with warnings for duplicates and missing tags.
 4. Approve, confirm, and get a result for every file and folder.
 
+Status: steps 1 and 2 work in the app today (choose and scan a folder, build the file and
+folder patterns with tag chips). Preview currently checks the patterns and counts what would
+change; the side-by-side list, approval and the rename itself arrive in the next phase.
+
 Supported formats: MP3, FLAC, M4A/AAC, OGG, Opus, WMA, WAV, AIFF, APE
 and WavPack. Tags are read with [ATL .NET](https://github.com/Zeugma440/atldotnet).
 

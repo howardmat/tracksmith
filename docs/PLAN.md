@@ -17,7 +17,7 @@ Update this file when behaviour, commands or structure change.
 2. Scanning and tags: ATL reader, recursive scanner. Done, PRs #3 and #4
 3. Rename planning: planner, duplicate resolver, alerts. Done, PR #5
 4. Rename execution: two-pass safe renames, per-item outcomes. Done, PR #6
-5. Main screen: folder, scan, pattern editors (TemplateBox)
+5. Main screen: folder, scan, pattern editors (TemplateBox). Done, PRs #7 and #8
 6. Preview, approve, results
 7. Polish and distribution; first release
 
@@ -56,3 +56,16 @@ tests to write first, and done-when criteria per phase.
 - Cancelling is checked between groups, never mid-group, so nothing is left under a temporary name. Items not reached come back as `Failed` with a cancelled reason; the call does not throw.
 - Failure reasons (missing, target exists, locked, denied, too long, invalid name, cancelled) come from `Resources/RenameMessages.resx`; `RenameFailureReason` maps exceptions to them. A plain `IOException` is reported as "in use".
 - Real temp-folder tests cover swap, case-only file and folder renames, nested folders, clashes and (Windows only) a locked file.
+
+## Phase 5 notes
+- TemplateBox approach: a wrap panel of text boxes and chips, not one TextBox with overlays; see `docs/decisions/0002-templatebox-approach.md`.
+- `TemplateEditorViewModel` (one class, used for the file and the folder pattern) keeps `Parts` as text, chip, text, ..., text, so every caret lies in a text box and removing a chip joins its neighbours. API: `Template` (a Core `NameTemplate`), `IsEmpty`, `SetTemplate`, `InsertTag(TagField)` (at the caret remembered by the view, else at the end), `RemoveChip*`, `Tags` (one `TagOption` with an `Insert` command per `TagField`), events `TemplateChanged` (user edits only) and `FocusRequested`. Typed `{title}` stays a `LiteralSegment` (N1); line breaks become spaces.
+- `TemplateBox` forwards Backspace and Delete at a text box edge to remove the neighbouring chip, and Left and Right to move across chips. `TemplateEditorView` adds the label and the Insert tag `DropDownButton` with a `MenuFlyout`.
+- `MainWindowViewModel(IFolderPicker, IAudioFileScanner)` owns `MainWindowState` (Idle, Scanning, NoFiles, Scanned, Previewed, Confirming, Renaming, Completed; the last three are declared for Phase 6). Commands: `BrowseCommand`, `ScanCommand` (with `ScanCancelCommand`, progress in `ScanProgressText`), `PreviewCommand`. They enable from `State` and `WorkingFolder`.
+- Scan: a missing folder (`DirectoryNotFoundException` from the scanner, so the view model never touches the disk) shows `ErrorMessage` and stays Idle; zero audio files go to NoFiles and open the closable `IsNoFilesBarOpen` bar; cancelling returns to Idle with a message.
+- Preview runs `RenamePlanner` and keeps the result in `Plan`; folders are planned only when `RenameFolders` is on (off by default). Editing either pattern, or the checkbox, in Previewed returns to Scanned with `IsPreviewOutOfDate` and `IsOutOfDateBarOpen` set; the stale `Plan` is kept for Phase 6. A new Scan clears the plan. An empty pattern is a `PatternError`, not a plan.
+- Phase 6 builds on `Plan`, `State`, `GuidanceText` (where the list goes) and `IsPreviewOutOfDate`; `IRenameExecutor` is already registered.
+- `IFolderPicker` is implemented by `StorageFolderPicker` over Avalonia's storage provider. The composition root (`App.ConfigureServices`) registers `IFileSystem`, `ITagReader`, `IAudioFileScanner`, `IRenameExecutor`, the picker and the view model.
+- User-facing text is in `src/Tracksmith.App/Resources/Strings.resx`, read through the internal `Strings` class (`x:Static` in XAML).
+- FluentAvalonia 3 names its info bar `FAInfoBar` (namespace `FluentAvalonia.UI.Controls`).
+- The default patterns are `{track number} {title}` and `{album artist} - {album} ({year})` until Phase 7 remembers the last ones (Q18).

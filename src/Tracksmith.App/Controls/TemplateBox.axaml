@@ -20,7 +20,7 @@
     </Style>
     <!-- The literal text boxes must look like plain text inside the frame, not like separate inputs. -->
     <Style Selector="TextBox.part">
-      <Setter Property="MinWidth" Value="14" />
+      <Setter Property="MinWidth" Value="6" />
       <Setter Property="MinHeight" Value="26" />
       <Setter Property="Padding" Value="1,0" />
       <Setter Property="BorderThickness" Value="0" />
