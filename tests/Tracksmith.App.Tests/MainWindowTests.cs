@@ -40,4 +40,12 @@ public class MainWindowTests
 
         window.Title.ShouldBe("Tracksmith");
     }
+
+    [AvaloniaFact]
+    public void Main_window_has_the_app_icon()
+    {
+        var window = new MainWindow { DataContext = new MainWindowViewModel(NSubstitute.Substitute.For<Tracksmith.App.Services.IFolderPicker>(), NSubstitute.Substitute.For<Tracksmith.Core.IAudioFileScanner>(), NSubstitute.Substitute.For<Tracksmith.Core.IRenameExecutor>(), NSubstitute.Substitute.For<Tracksmith.App.Services.IDialogService>(), new InMemorySettingsStore()) };
+
+        window.Icon.ShouldNotBeNull();
+    }
 }

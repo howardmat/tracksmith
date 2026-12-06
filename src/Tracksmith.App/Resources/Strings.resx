@@ -45,6 +45,8 @@
   <data name="WillBeRenamed" xml:space="preserve"><value>{0} will be renamed.</value></data>
   <data name="NothingWillBeRenamed" xml:space="preserve"><value>Nothing will be renamed.</value></data>
   <data name="ListAnd" xml:space="preserve"><value>{0} and {1}</value></data>
+  <data name="TemplateTextPart" xml:space="preserve"><value>{0}, text</value></data>
+  <data name="RowNewName" xml:space="preserve"><value>new name {0}</value></data>
   <data name="KeepsCurrentName" xml:space="preserve"><value>Keeps current name</value></data>
   <data name="ReasonNumberedFile" xml:space="preserve"><value>Another file in this folder would get the same name, so a number was added.</value></data>
   <data name="ReasonNumberedFolder" xml:space="preserve"><value>Another folder in the same place would get this name, so a number was added.</value></data>

@@ -19,7 +19,11 @@ public sealed class RenameRowViewModel
         ProposedName = ChangesName ? item.ProposedName : Strings.KeepsCurrentName;
         (Status, Reason) = outcome is null ? (PlannedStatus(item), NoteReason(item)) : OutcomeStatus(item, outcome);
         StatusText = Status == RowStatus.None ? string.Empty : Strings.StatusLabel(Status);
+        AccessibleName = string.Join(", ", new[] { CurrentName, ChangesName ? Strings.RowNewName(ProposedName) : ProposedName, StatusText, Reason }.Where(part => !string.IsNullOrEmpty(part)));
     }
+
+    /// <summary>Gets the whole row as one sentence for a screen reader: names, status and reason. The icons are not read separately.</summary>
+    public string AccessibleName { get; }
 
     /// <summary>Gets whether the row is a folder rather than a file.</summary>
     public bool IsFolder { get; }

@@ -73,7 +73,7 @@
         </ItemsControl.ItemsPanel>
         <ItemsControl.DataTemplates>
           <DataTemplate DataType="vm:LiteralPartViewModel">
-            <TextBox Classes="part" Text="{Binding Text}" />
+            <TextBox Classes="part" Text="{Binding Text}" AutomationProperties.Name="{Binding AccessibleName}" />
           </DataTemplate>
           <DataTemplate DataType="vm:ChipPartViewModel">
             <Border Classes="chip">

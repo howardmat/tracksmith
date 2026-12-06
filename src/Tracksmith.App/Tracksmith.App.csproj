@@ -1,6 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <AssemblyName>Tracksmith</AssemblyName>
+    <RootNamespace>Tracksmith.App</RootNamespace>
+    <Product>Tracksmith</Product>
+    <ApplicationIcon>Assets/tracksmith.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
   <ItemGroup>
@@ -10,6 +14,9 @@
     <PackageReference Include="FluentAvaloniaUI" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/tracksmith.png" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Tracksmith.App.Tests" />

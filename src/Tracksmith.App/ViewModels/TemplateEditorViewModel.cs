@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Tracksmith.App.Resources;
 using Tracksmith.Core;
 
 namespace Tracksmith.App.ViewModels;
@@ -173,7 +174,7 @@ public sealed class TemplateEditorViewModel : ObservableObject
 
     private LiteralPartViewModel NewLiteral(string text)
     {
-        var literal = new LiteralPartViewModel { Text = text };
+        var literal = new LiteralPartViewModel(Strings.TemplateTextPart(Label)) { Text = text };
         literal.PropertyChanged += (_, _) => RaiseTemplateChanged();
         return literal;
     }
