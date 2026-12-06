@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Tracksmith.Core/Tracksmith.Core.csproj" />
+    <Project Path="src/Tracksmith.Infrastructure/Tracksmith.Infrastructure.csproj" />
+    <Project Path="src/Tracksmith.App/Tracksmith.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Tracksmith.Core.Tests/Tracksmith.Core.Tests.csproj" />
+    <Project Path="tests/Tracksmith.Infrastructure.Tests/Tracksmith.Infrastructure.Tests.csproj" />
+    <Project Path="tests/Tracksmith.App.Tests/Tracksmith.App.Tests.csproj" />
+  </Folder>
+</Solution>

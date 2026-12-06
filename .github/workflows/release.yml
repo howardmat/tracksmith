@@ -1,0 +1,69 @@
+name: Release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+
+jobs:
+  # Switched off until Phase 7 is complete. Every job depends on this one,
+  # so all of them skip while the repository variable RELEASES_ENABLED is
+  # unset. To make the first build:
+  #   gh variable set RELEASES_ENABLED --body true
+  #   gh workflow run release.yml
+  test:
+    if: vars.RELEASES_ENABLED == 'true'
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: test
+    strategy:
+      matrix:
+        include:
+          - { rid: win-x64, os: windows-latest }
+          - { rid: osx-arm64, os: macos-latest }
+          - { rid: osx-x64, os: macos-latest }
+          - { rid: linux-x64, os: ubuntu-latest }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Publish
+        shell: bash
+        run: |
+          dotnet publish src/Tracksmith.App -c Release \
+            -r ${{ matrix.rid }} --self-contained \
+            -p:PublishSingleFile=true \
+            -p:Version=0.1.${{ github.run_number }} \
+            -o publish/${{ matrix.rid }}
+      - name: Package
+        shell: bash
+        run: ./build/package.sh ${{ matrix.rid }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tracksmith-${{ matrix.rid }}
+          path: dist/*
+
+  release:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v0.1.${{ github.run_number }}" dist/* \
+            --repo "${{ github.repository }}" \
+            --title "Tracksmith 0.1.${{ github.run_number }}" \
+            --generate-notes --latest
