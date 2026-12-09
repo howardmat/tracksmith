@@ -20,6 +20,18 @@ internal static class Strings
 
     public static string Browse => Get(nameof(Browse));
 
+    public static string ChangeButton => Get(nameof(ChangeButton));
+
+    public static string ChangeFolder => Get(nameof(ChangeFolder));
+
+    public static string ChangePatterns => Get(nameof(ChangePatterns));
+
+    public static string ToggleTheme => Get(nameof(ToggleTheme));
+
+    public static string FormatFiles => Get(nameof(FormatFiles));
+
+    public static string FormatFolders => Get(nameof(FormatFolders));
+
     public static string Scan => Get(nameof(Scan));
 
     public static string CancelScan => Get(nameof(CancelScan));

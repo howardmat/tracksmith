@@ -18,4 +18,12 @@ public sealed class NameTemplate
 
     /// <summary>Gets each tag used by the template once, in order of first use.</summary>
     public IReadOnlyList<TagField> Fields { get; }
+
+    /// <summary>Gets the pattern as one line of readable text, each tag in braces by its display name, for example <c>{track number} - {title}</c>.</summary>
+    public string ToDisplayString() => string.Concat(Segments.Select(segment => segment switch
+    {
+        PlaceholderSegment placeholder => $"{{{placeholder.Field.DisplayName()}}}",
+        LiteralSegment literal => literal.Text,
+        _ => string.Empty,
+    }));
 }

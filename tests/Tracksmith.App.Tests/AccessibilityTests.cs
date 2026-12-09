@@ -103,32 +103,49 @@ public class AccessibilityTests
         NameOf(rows.First(r => ((RenameRowViewModel)r.DataContext!).IsFailed))!.ShouldContain("In use.");
     }
 
+    private static List<string> TabOrder(Views.MainWindow window, string firstName, int steps)
+    {
+        var order = new List<string>();
+        window.GetVisualDescendants().OfType<Control>().First(c => c.Name == firstName).Focus();
+        for (var i = 0; i < steps; i++)
+        {
+            order.Add(NameOf((Control)window.FocusManager!.GetFocusedElement()!)!);
+            window.KeyPress(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
+        }
+
+        return order;
+    }
+
     [AvaloniaFact]
-    public async Task Tab_moves_through_the_screen_in_reading_order()
+    public async Task Tab_moves_through_the_first_step_in_reading_order()
+    {
+        var (window, _) = await OpenAsync(MainWindowState.Idle);
+
+        TabOrder(window, "ThemeToggle", 5).ShouldBe([
+            Resources.Strings.ToggleTheme,
+            Resources.Strings.WorkingFolder, Resources.Strings.Browse, Resources.Strings.Scan,
+            Resources.Strings.ToggleTheme,
+        ]);
+    }
+
+    [AvaloniaFact]
+    public async Task Tab_moves_through_the_second_step_in_reading_order()
     {
         var (window, vm) = await OpenAsync(MainWindowState.Scanned);
         vm.FileTemplate.SetTemplate(new NameTemplate([new PlaceholderSegment(TagField.TrackNumber), new LiteralSegment(" "), new PlaceholderSegment(TagField.Title)]));
         vm.FolderTemplate.SetTemplate(new NameTemplate([new PlaceholderSegment(TagField.Album)]));
         Dispatcher.UIThread.RunJobs();
         window.UpdateLayout();
-        var order = new List<string>();
-        window.GetVisualDescendants().OfType<TextBox>().First(t => t.Name == "FolderBox").Focus();
-
-        for (var i = 0; i < 13; i++)
-        {
-            order.Add(NameOf((Control)window.FocusManager!.GetFocusedElement()!)!);
-            window.KeyPress(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
-        }
 
         var fileText = Resources.Strings.TemplateTextPart(Resources.Strings.FileName);
         var folderText = Resources.Strings.TemplateTextPart(Resources.Strings.FolderName);
-        order.ShouldBe([
-            Resources.Strings.WorkingFolder, Resources.Strings.Browse, Resources.Strings.Scan,
+        TabOrder(window, "ThemeToggle", 13).ShouldBe([
+            Resources.Strings.ToggleTheme, Resources.Strings.ChangeFolder,
             fileText, fileText, fileText, Resources.Strings.InsertTag,
             Resources.Strings.ChangeFolderName,
             folderText, folderText, Resources.Strings.InsertTag,
             Resources.Strings.Preview,
-            Resources.Strings.WorkingFolder,
+            Resources.Strings.ToggleTheme, Resources.Strings.ChangeFolder,
         ]);
     }
 }

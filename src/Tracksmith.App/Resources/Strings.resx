@@ -15,15 +15,21 @@
   <data name="TemplatePlaceholder" xml:space="preserve"><value>Type text and insert tags</value></data>
   <data name="RemoveChip" xml:space="preserve"><value>Remove {0}</value></data>
   <data name="InsertTag" xml:space="preserve"><value>Insert tag</value></data>
-  <data name="WorkingFolder" xml:space="preserve"><value>Working folder</value></data>
-  <data name="FolderPathPlaceholder" xml:space="preserve"><value>Type a folder path or browse</value></data>
+  <data name="WorkingFolder" xml:space="preserve"><value>Where is your music?</value></data>
+  <data name="FolderPathPlaceholder" xml:space="preserve"><value>Paste a folder path, or use the folder button</value></data>
   <data name="Browse" xml:space="preserve"><value>Browse…</value></data>
+  <data name="ChangeButton" xml:space="preserve"><value>Change</value></data>
+  <data name="ChangeFolder" xml:space="preserve"><value>Change folder</value></data>
+  <data name="ChangePatterns" xml:space="preserve"><value>Change name formats</value></data>
+  <data name="ToggleTheme" xml:space="preserve"><value>Switch between light and dark mode</value></data>
+  <data name="FormatFiles" xml:space="preserve"><value>Files</value></data>
+  <data name="FormatFolders" xml:space="preserve"><value>Folders</value></data>
   <data name="Scan" xml:space="preserve"><value>Scan</value></data>
   <data name="CancelScan" xml:space="preserve"><value>Cancel</value></data>
   <data name="Preview" xml:space="preserve"><value>Preview</value></data>
-  <data name="FileName" xml:space="preserve"><value>File name</value></data>
-  <data name="FolderName" xml:space="preserve"><value>Folder name</value></data>
-  <data name="ChangeFolderName" xml:space="preserve"><value>Change folder name</value></data>
+  <data name="FileName" xml:space="preserve"><value>How do you want to rename the files?</value></data>
+  <data name="FolderName" xml:space="preserve"><value>How do you want to rename the folders?</value></data>
+  <data name="ChangeFolderName" xml:space="preserve"><value>I want to rename the folders too</value></data>
   <data name="NoAudioTitle" xml:space="preserve"><value>No audio files found.</value></data>
   <data name="NoAudioMessage" xml:space="preserve"><value>Nothing in {0} or its subfolders is a supported audio file.</value></data>
   <data name="PreviewOutOfDateTitle" xml:space="preserve"><value>Preview out of date.</value></data>
@@ -36,10 +42,10 @@
   <data name="AudioFileMany" xml:space="preserve"><value>{0} audio files</value></data>
   <data name="FolderOne" xml:space="preserve"><value>{0} folder</value></data>
   <data name="FolderMany" xml:space="preserve"><value>{0} folders</value></data>
-  <data name="ScanSummary" xml:space="preserve"><value>{0} in {1}</value></data>
-  <data name="GuidanceIdle" xml:space="preserve"><value>Choose a folder and select Scan to find audio files.</value></data>
+  <data name="ScanSummary" xml:space="preserve"><value>{0} in {1} found</value></data>
+  <data name="GuidanceIdle" xml:space="preserve"><value>Choose a folder and click the Scan button.</value></data>
   <data name="GuidanceNoFiles" xml:space="preserve"><value>Nothing to rename here. Try another folder.</value></data>
-  <data name="GuidanceScanned" xml:space="preserve"><value>Set the patterns, then select Preview.</value></data>
+  <data name="GuidanceScanned" xml:space="preserve"><value>Set the pattern and click the Preview button.</value></data>
   <data name="PatternRequiredFile" xml:space="preserve"><value>Add text or a tag to the file name.</value></data>
   <data name="PatternRequiredFolder" xml:space="preserve"><value>Add text or a tag to the folder name.</value></data>
   <data name="WillBeRenamed" xml:space="preserve"><value>{0} will be renamed.</value></data>

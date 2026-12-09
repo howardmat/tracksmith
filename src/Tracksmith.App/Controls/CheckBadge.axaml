@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Tracksmith.App.Controls.CheckBadge"
+             Width="26" Height="26" Focusable="False"
+             AutomationProperties.AccessibilityView="Raw">
+  <!-- A filled circle with a check, for a finished step. The mark uses an opaque brush so it stays visible on the translucent card. -->
+  <Panel>
+    <Ellipse Fill="{DynamicResource SystemFillColorSuccessBrush}" />
+    <!-- The box has the check's own 16:11 proportions; any other box leaves it riding at the top. -->
+    <Path Data="{DynamicResource CheckIcon}" Stretch="Fill" Width="14" Height="9.6" HorizontalAlignment="Center" VerticalAlignment="Center"
+          Stroke="{DynamicResource SolidBackgroundFillColorBaseBrush}" StrokeThickness="2.2"
+          StrokeLineCap="Round" StrokeJoin="Round" />
+  </Panel>
+</UserControl>

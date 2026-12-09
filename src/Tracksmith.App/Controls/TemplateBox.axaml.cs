@@ -15,6 +15,10 @@ namespace Tracksmith.App.Controls;
 /// </summary>
 public partial class TemplateBox : UserControl
 {
+    /// <summary>Identifies <see cref="InnerRightContent"/>.</summary>
+    public static readonly StyledProperty<object?> InnerRightContentProperty =
+        AvaloniaProperty.Register<TemplateBox, object?>(nameof(InnerRightContent));
+
     private TemplateEditorViewModel? _editor;
 
     /// <summary>Initializes the control.</summary>
@@ -25,6 +29,13 @@ public partial class TemplateBox : UserControl
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         AddHandler(LostFocusEvent, OnLostFocus, RoutingStrategies.Bubble);
         Frame.PointerPressed += OnFramePressed;
+    }
+
+    /// <summary>Gets or sets what sits inside the frame at its right edge, for example an icon button.</summary>
+    public object? InnerRightContent
+    {
+        get => GetValue(InnerRightContentProperty);
+        set => SetValue(InnerRightContentProperty, value);
     }
 
     /// <inheritdoc />

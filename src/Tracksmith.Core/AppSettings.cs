@@ -4,8 +4,9 @@ namespace Tracksmith.Core;
 /// <param name="LastFolder">The working folder of the last scan, or null when there is none.</param>
 /// <param name="FileTemplate">The file name pattern, or null to use the default.</param>
 /// <param name="FolderTemplate">The folder name pattern, or null to use the default.</param>
-/// <param name="RenameFolders">Whether "Change folder name" was on.</param>
-public sealed record AppSettings(string? LastFolder, NameTemplate? FileTemplate, NameTemplate? FolderTemplate, bool RenameFolders)
+/// <param name="RenameFolders">Whether "I want to rename the folders too" was on.</param>
+/// <param name="DarkMode">True for dark, false for light, or null to follow the operating system.</param>
+public sealed record AppSettings(string? LastFolder, NameTemplate? FileTemplate, NameTemplate? FolderTemplate, bool RenameFolders, bool? DarkMode = null)
 {
     /// <summary>Gets the settings of a first run: nothing remembered.</summary>
     public static AppSettings Default { get; } = new(null, null, null, false);

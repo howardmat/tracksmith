@@ -10,9 +10,9 @@
       <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="4" />
-      <Setter Property="MinHeight" Value="34" />
-      <Setter Property="Padding" Value="6,2" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="MinHeight" Value="44" />
+      <Setter Property="Padding" Value="14,6,6,6" />
     </Style>
     <Style Selector="local|TemplateBox:focus-within Border#Frame">
       <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
@@ -21,7 +21,7 @@
     <!-- The literal text boxes must look like plain text inside the frame, not like separate inputs. -->
     <Style Selector="TextBox.part">
       <Setter Property="MinWidth" Value="6" />
-      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="MinHeight" Value="30" />
       <Setter Property="Padding" Value="1,0" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="Background" Value="Transparent" />
@@ -36,7 +36,8 @@
       <Setter Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
       <Setter Property="CornerRadius" Value="4" />
       <Setter Property="Margin" Value="1,0" />
-      <Setter Property="Padding" Value="7,0,2,0" />
+      <Setter Property="Padding" Value="9,0,3,0" />
+      <Setter Property="MinHeight" Value="28" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="Border.chip TextBlock">
@@ -58,14 +59,15 @@
     </Style>
   </UserControl.Styles>
   <Border x:Name="Frame">
-    <Grid>
+    <Grid ColumnDefinitions="*,Auto">
+    <Grid VerticalAlignment="Center">
       <TextBlock Text="{x:Static res:Strings.TemplatePlaceholder}"
                  IsVisible="{Binding IsEmpty}"
                  IsHitTestVisible="False"
-                 Opacity="0.6"
+                 Opacity="0.6" FontSize="16"
                  Margin="4,0"
                  VerticalAlignment="Center" />
-      <ItemsControl x:Name="PartsHost" ItemsSource="{Binding Parts}">
+      <ItemsControl x:Name="PartsHost" ItemsSource="{Binding Parts}" VerticalAlignment="Center">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
             <WrapPanel />
@@ -85,6 +87,9 @@
           </DataTemplate>
         </ItemsControl.DataTemplates>
       </ItemsControl>
+    </Grid>
+    <ContentPresenter Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center"
+                      Content="{Binding $parent[local:TemplateBox].InnerRightContent}" />
     </Grid>
   </Border>
 </UserControl>

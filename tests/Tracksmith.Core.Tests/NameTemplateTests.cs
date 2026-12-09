@@ -54,4 +54,18 @@ public class NameTemplateTests
         new PlaceholderSegment(TagField.Album).ShouldBe(new PlaceholderSegment(TagField.Album));
         new LiteralSegment("x").ShouldBe(new LiteralSegment("x"));
     }
+
+    [Fact]
+    public void The_display_text_writes_each_tag_in_braces_by_its_display_name()
+    {
+        var template = new NameTemplate([new PlaceholderSegment(TagField.TrackNumber), new LiteralSegment(" - "), new PlaceholderSegment(TagField.Title)]);
+
+        template.ToDisplayString().ShouldBe("{track number} - {title}");
+    }
+
+    [Fact]
+    public void The_display_text_of_an_empty_template_is_empty()
+    {
+        new NameTemplate([]).ToDisplayString().ShouldBeEmpty();
+    }
 }

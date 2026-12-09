@@ -5,23 +5,26 @@
              xmlns:local="using:Tracksmith.App.Controls"
              x:Class="Tracksmith.App.Controls.TemplateEditorView"
              x:DataType="vm:TemplateEditorViewModel">
-  <StackPanel Spacing="6">
-    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
-    <Grid ColumnDefinitions="*,Auto">
-      <local:TemplateBox x:Name="Box" AutomationProperties.Name="{Binding Label}" />
-      <DropDownButton Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Top" MinHeight="34"
-                      Content="{x:Static res:Strings.InsertTag}">
-        <DropDownButton.Flyout>
-          <MenuFlyout ItemsSource="{Binding Tags}" Placement="BottomEdgeAlignedRight">
-            <MenuFlyout.ItemContainerTheme>
-              <ControlTheme x:DataType="vm:TagOption" TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
-                <Setter Property="Header" Value="{Binding DisplayName}" />
-                <Setter Property="Command" Value="{Binding Insert}" />
-              </ControlTheme>
-            </MenuFlyout.ItemContainerTheme>
-          </MenuFlyout>
-        </DropDownButton.Flyout>
-      </DropDownButton>
-    </Grid>
+  <StackPanel Spacing="8">
+    <TextBlock Classes="question" Text="{Binding Label}" TextWrapping="Wrap" />
+    <local:TemplateBox x:Name="Box" AutomationProperties.Name="{Binding Label}">
+      <local:TemplateBox.InnerRightContent>
+        <!-- The tag menu lives inside the box, at its right edge, instead of in a button beside it. -->
+        <Button Classes="inner" ToolTip.Tip="{x:Static res:Strings.InsertTag}"
+                AutomationProperties.Name="{x:Static res:Strings.InsertTag}">
+          <Path Classes="icon" Data="{DynamicResource TagIcon}" />
+          <Button.Flyout>
+            <MenuFlyout ItemsSource="{Binding Tags}" Placement="BottomEdgeAlignedRight">
+              <MenuFlyout.ItemContainerTheme>
+                <ControlTheme x:DataType="vm:TagOption" TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                  <Setter Property="Header" Value="{Binding DisplayName}" />
+                  <Setter Property="Command" Value="{Binding Insert}" />
+                </ControlTheme>
+              </MenuFlyout.ItemContainerTheme>
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+      </local:TemplateBox.InnerRightContent>
+    </local:TemplateBox>
   </StackPanel>
 </UserControl>
