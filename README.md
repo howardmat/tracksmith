@@ -39,8 +39,12 @@ numbered or keeps its name. Approve and rename asks for confirmation (renaming c
 shows progress, then marks each row renamed, failed (with the reason) or unchanged and totals them.
 No log of the renames is written.
 
-Tracksmith remembers the last folder and both patterns between sessions, follows the system light or dark
-theme, and names every control for screen readers. If it ever crashes it appends the exception (time, type,
+The screen is a progression: once a scan finds files, the folder step folds into a one-line summary
+("49 audio files in 5 folders found"), and once you select Preview the pattern step folds into a summary of the
+formats you entered. **Change** on either summary reopens that step and hides the steps below it until you scan or preview again.
+
+Tracksmith remembers the last folder, both patterns and your light or dark choice between sessions (the
+sun and moon button at the top right; until you press it, it follows the system theme), and names every control for screen readers. If it ever crashes it appends the exception (time, type,
 message and stack trace, nothing else) to `crash.log` next to its settings, in `%AppData%\Tracksmith` on Windows,
 `~/Library/Application Support/Tracksmith` on macOS and `~/.config/Tracksmith` on Linux. Nothing is sent anywhere.
 

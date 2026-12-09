@@ -3,7 +3,156 @@
              xmlns:ui="using:FluentAvalonia.Styling"
              x:Class="Tracksmith.App.App"
              RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <LinearGradientBrush x:Key="AppBackgroundBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#F8F8F8" Offset="0" />
+            <GradientStop Color="#E8E8E8" Offset="1" />
+          </LinearGradientBrush>
+          <BoxShadows x:Key="CardShadow">0 6 24 0 #26000000</BoxShadows>
+          <!-- Black and white accent: strong fill, hover a little lighter, pressed lighter still. -->
+          <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#262626" />
+          <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#3B3B3B" />
+          <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#505050" />
+          <SolidColorBrush x:Key="AccentFillColorDisabledBrush" Color="#C8C8C8" />
+          <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="TextOnAccentFillColorSecondaryBrush" Color="#E6E6E6" />
+          <!-- The accent buttons and the checked check box read their own brushes, so they are set here too. -->
+          <SolidColorBrush x:Key="AccentButtonBackground" Color="#262626" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#262626" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#262626" />
+          <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="#262626" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#3B3B3B" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#3B3B3B" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#3B3B3B" />
+          <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="#3B3B3B" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#505050" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#505050" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="#505050" />
+          <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="#505050" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundDisabled" Color="#C8C8C8" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedDisabled" Color="#C8C8C8" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedDisabled" Color="#C8C8C8" />
+          <SolidColorBrush x:Key="AccentButtonBorderBrushDisabled" Color="#C8C8C8" />
+          <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="AccentButtonForegroundDisabled" Color="#8A8A8A" />
+          <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedDisabled" Color="#8A8A8A" />
+          <!-- The moon offers dark mode while the light theme shows; the sun offers the way back. -->
+          <StreamGeometry x:Key="ThemeIcon">M21,12.8 A9,9 0 1 1 11.2,3 A7,7 0 0 0 21,12.8 Z</StreamGeometry>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <LinearGradientBrush x:Key="AppBackgroundBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#161616" Offset="0" />
+            <GradientStop Color="#212121" Offset="1" />
+          </LinearGradientBrush>
+          <BoxShadows x:Key="CardShadow">0 8 28 0 #80000000</BoxShadows>
+          <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#EDEDED" />
+          <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#D6D6D6" />
+          <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#BEBEBE" />
+          <SolidColorBrush x:Key="AccentFillColorDisabledBrush" Color="#474747" />
+          <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#111111" />
+          <SolidColorBrush x:Key="TextOnAccentFillColorSecondaryBrush" Color="#2A2A2A" />
+          <!-- The accent buttons and the checked check box read their own brushes, so they are set here too. -->
+          <SolidColorBrush x:Key="AccentButtonBackground" Color="#EDEDED" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#EDEDED" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#EDEDED" />
+          <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="#EDEDED" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#D6D6D6" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#D6D6D6" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#D6D6D6" />
+          <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="#D6D6D6" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#BEBEBE" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#BEBEBE" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="#BEBEBE" />
+          <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="#BEBEBE" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundDisabled" Color="#474747" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedDisabled" Color="#474747" />
+          <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedDisabled" Color="#474747" />
+          <SolidColorBrush x:Key="AccentButtonBorderBrushDisabled" Color="#474747" />
+          <SolidColorBrush x:Key="AccentButtonForeground" Color="#111111" />
+          <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#111111" />
+          <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#111111" />
+          <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#111111" />
+          <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#111111" />
+          <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#111111" />
+          <SolidColorBrush x:Key="AccentButtonForegroundDisabled" Color="#8A8A8A" />
+          <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedDisabled" Color="#8A8A8A" />
+          <StreamGeometry x:Key="ThemeIcon">M12,8 A4,4 0 1 0 12,16 A4,4 0 1 0 12,8 Z M12,1.5 L12,3.5 M12,20.5 L12,22.5 M4.6,4.6 L6,6 M18,18 L19.4,19.4 M1.5,12 L3.5,12 M20.5,12 L22.5,12 M4.6,19.4 L6,18 M18,6 L19.4,4.6</StreamGeometry>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+
+      <StreamGeometry x:Key="FolderIcon">M22,19 A2,2 0 0 1 20,21 L4,21 A2,2 0 0 1 2,19 L2,5 A2,2 0 0 1 4,3 L9,3 L11,6 L20,6 A2,2 0 0 1 22,8 Z</StreamGeometry>
+      <StreamGeometry x:Key="TagIcon">M20.6,13.4 L13.4,20.6 A2,2 0 0 1 10.6,20.6 L2,12 L2,2 L12,2 L20.6,10.6 A2,2 0 0 1 20.6,13.4 Z M7,7 L7.01,7</StreamGeometry>
+      <StreamGeometry x:Key="CheckIcon">M20,6 L9,17 L4,12</StreamGeometry>
+    </ResourceDictionary>
+  </Application.Resources>
   <Application.Styles>
-    <ui:FluentAvaloniaTheme />
+    <!-- A fixed neutral accent (the system accent would bring its own colour): near black in the light theme, light grey in the dark one. -->
+    <ui:FluentAvaloniaTheme PreferUserAccentColor="False" CustomAccentColor="#2B2B2B" />
+
+    <!-- Panels: soft, rounded, lifted off the gradient background. -->
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Padding" Value="20" />
+      <Setter Property="BoxShadow" Value="{DynamicResource CardShadow}" />
+    </Style>
+
+    <!-- Every text box gets room to breathe. -->
+    <Style Selector="TextBox">
+      <Setter Property="Padding" Value="14,10" />
+      <Setter Property="MinHeight" Value="44" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="FontSize" Value="16" />
+    </Style>
+
+    <Style Selector="TextBlock.question">
+      <Setter Property="FontSize" Value="17" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!-- The big call-to-action buttons: Scan, Preview, Approve. -->
+    <Style Selector="Button.cta.wide">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.cta">
+      <Setter Property="Padding" Value="36,14" />
+      <Setter Property="MinWidth" Value="160" />
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="CornerRadius" Value="12" />
+    </Style>
+
+    <!-- Icon buttons that sit inside a text box. -->
+    <Style Selector="Button.inner">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="8" />
+      <Setter Property="Margin" Value="0,0,4,0" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="Path.icon">
+      <Setter Property="Stretch" Value="Uniform" />
+      <Setter Property="Width" Value="18" />
+      <Setter Property="Height" Value="18" />
+      <Setter Property="Stroke" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+      <Setter Property="StrokeThickness" Value="1.8" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+      <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
+    </Style>
   </Application.Styles>
 </Application>

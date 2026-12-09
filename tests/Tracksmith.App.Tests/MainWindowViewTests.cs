@@ -98,4 +98,52 @@ public class MainWindowViewTests
 
         _scanner.Received(1).ScanAsync(Root, Arg.Any<IProgress<ScanProgress>?>(), Arg.Any<CancellationToken>());
     }
+
+    [AvaloniaFact]
+    public async Task Scan_folds_the_folder_step_into_its_summary_and_Change_opens_it_again()
+    {
+        var (window, vm) = Open(files: 2);
+        vm.WorkingFolder = Root;
+        await vm.ScanCommand.ExecuteAsync(null);
+        Layout(window);
+
+        Find<TextBox>(window, t => t.Name == "FolderBox").IsEffectivelyVisible.ShouldBeFalse();
+        window.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "2 audio files in 1 folder found" && t.IsEffectivelyVisible).ShouldBeTrue();
+
+        vm.EditFolderCommand.Execute(null);
+        Layout(window);
+
+        Find<TextBox>(window, t => t.Name == "FolderBox").IsEffectivelyVisible.ShouldBeTrue();
+    }
+
+    [AvaloniaFact]
+    public async Task Preview_folds_the_patterns_into_a_summary_of_the_formats()
+    {
+        var (window, vm) = Open(files: 2);
+        vm.WorkingFolder = Root;
+        await vm.ScanCommand.ExecuteAsync(null);
+        Layout(window);
+        Find<TemplateEditorView>(window).IsEffectivelyVisible.ShouldBeTrue();
+
+        vm.PreviewCommand.Execute(null);
+        Layout(window);
+
+        window.GetVisualDescendants().OfType<TemplateEditorView>().ShouldAllBe(v => !v.IsEffectivelyVisible);
+        Find<TextBlock>(window, t => t.Text == "{track number} {title}").IsEffectivelyVisible.ShouldBeTrue();
+    }
+
+    [AvaloniaFact]
+    public void The_theme_button_switches_the_window_between_light_and_dark()
+    {
+        var (window, vm) = Open(files: 1);
+        window.RequestedThemeVariant = null;
+        Layout(window);
+        var showing = window.ActualThemeVariant;
+
+        Find<Button>(window, b => b.Name == "ThemeToggle").Command!.Execute(showing);
+        Layout(window);
+
+        window.ActualThemeVariant.ShouldNotBe(showing);
+        vm.RequestedTheme.ShouldBe(window.ActualThemeVariant);
+    }
 }

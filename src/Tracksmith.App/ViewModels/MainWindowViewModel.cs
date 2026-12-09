@@ -1,3 +1,4 @@
+using Avalonia.Styling;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Tracksmith.App.Resources;
@@ -26,14 +27,33 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private string _workingFolder = string.Empty;
 
-    [NotifyPropertyChangedFor(nameof(IsPatternSectionVisible), nameof(GuidanceText), nameof(IsScanning), nameof(IsApproveVisible), nameof(IsRenaming), nameof(IsCompleted))]
-    [NotifyCanExecuteChangedFor(nameof(ScanCommand), nameof(PreviewCommand), nameof(BrowseCommand), nameof(ApproveCommand))]
+    [NotifyPropertyChangedFor(nameof(IsPatternSectionVisible), nameof(IsStatusHintVisible), nameof(IsPatternCardVisible), nameof(IsScanCollapsed), nameof(IsPatternsCollapsed), nameof(GuidanceText), nameof(IsScanning), nameof(IsApproveVisible), nameof(IsRenaming), nameof(IsCompleted))]
+    [NotifyCanExecuteChangedFor(nameof(ScanCommand), nameof(PreviewCommand), nameof(BrowseCommand), nameof(ApproveCommand), nameof(EditFolderCommand), nameof(EditPatternsCommand))]
     [ObservableProperty]
     private MainWindowState _state = MainWindowState.Idle;
+
+    [NotifyPropertyChangedFor(nameof(IsScanCollapsed), nameof(IsPatternCardVisible), nameof(IsListVisible), nameof(IsApproveVisible), nameof(HasAlertBars), nameof(GuidanceText))]
+    [ObservableProperty]
+    private bool _isEditingFolder;
+
+    [NotifyPropertyChangedFor(nameof(IsPatternsCollapsed), nameof(IsListVisible), nameof(IsApproveVisible), nameof(HasAlertBars), nameof(GuidanceText))]
+    [ObservableProperty]
+    private bool _isEditingPatterns;
+
+    [ObservableProperty]
+    private ThemeVariant _requestedTheme = ThemeVariant.Default;
+
+    [ObservableProperty]
+    private string _fileFormatSummary = string.Empty;
+
+    [NotifyPropertyChangedFor(nameof(HasFolderFormatSummary))]
+    [ObservableProperty]
+    private string _folderFormatSummary = string.Empty;
 
     [ObservableProperty]
     private string? _errorMessage;
 
+    [NotifyPropertyChangedFor(nameof(IsStatusHintVisible))]
     [ObservableProperty]
     private string? _statusMessage;
 
@@ -63,7 +83,7 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private RenamePlan? _plan;
 
-    [NotifyPropertyChangedFor(nameof(IsListVisible), nameof(IsApproveVisible))]
+    [NotifyPropertyChangedFor(nameof(IsListVisible), nameof(IsApproveVisible), nameof(HasAlertBars))]
     [ObservableProperty]
     private IReadOnlyList<RenameRowViewModel> _rows = [];
 
@@ -104,6 +124,7 @@ public partial class MainWindowViewModel : ObservableObject
         FolderTemplate.SetTemplate(saved.FolderTemplate ?? AppSettings.DefaultFolderTemplate);
         WorkingFolder = saved.LastFolder ?? string.Empty;
         RenameFolders = saved.RenameFolders;
+        RequestedTheme = saved.DarkMode switch { true => ThemeVariant.Dark, false => ThemeVariant.Light, null => ThemeVariant.Default };
         FileTemplate.TemplateChanged += (_, _) => OnPatternChanged();
         FolderTemplate.TemplateChanged += (_, _) => OnPatternChanged();
     }
@@ -117,11 +138,26 @@ public partial class MainWindowViewModel : ObservableObject
     /// <summary>Gets whether the pattern editors and the Preview button show: from the first successful scan on.</summary>
     public bool IsPatternSectionVisible => State is not (MainWindowState.Idle or MainWindowState.Scanning or MainWindowState.NoFiles);
 
-    /// <summary>Gets whether the list of rows shows: from the first preview until the next scan.</summary>
-    public bool IsListVisible => Rows.Count > 0;
+    /// <summary>Gets whether the folder step shows only its summary: once files are found, until the user chooses to change the folder.</summary>
+    public bool IsScanCollapsed => IsPatternSectionVisible && !IsEditingFolder;
 
-    /// <summary>Gets whether any alert bars are listed, open or closed.</summary>
-    public bool HasAlertBars => AlertBars.Count > 0;
+    /// <summary>Gets whether the patterns step shows only a summary of the formats: once previewed, until the user chooses to edit them.</summary>
+    public bool IsPatternsCollapsed => State is MainWindowState.Previewed or MainWindowState.Confirming or MainWindowState.Renaming or MainWindowState.Completed && !IsEditingPatterns;
+
+    /// <summary>Gets whether the summary has a line for the folder pattern: only when folders are being renamed.</summary>
+    public bool HasFolderFormatSummary => FolderFormatSummary.Length > 0;
+
+    /// <summary>Gets whether the status line shows under the folder box: only when it is not the scan summary, which the folded panel already shows.</summary>
+    public bool IsStatusHintVisible => !string.IsNullOrEmpty(StatusMessage) && !IsPatternSectionVisible;
+
+    /// <summary>Gets whether the pattern panel shows: from the first scan on, except while the folder is being changed.</summary>
+    public bool IsPatternCardVisible => IsPatternSectionVisible && !IsEditingFolder;
+
+    /// <summary>Gets whether the list of rows shows: from the first preview until the next scan, except while a step above it is being changed.</summary>
+    public bool IsListVisible => Rows.Count > 0 && !IsEditingFolder && !IsEditingPatterns;
+
+    /// <summary>Gets whether any alert bars are listed, open or closed, and the list they belong to shows.</summary>
+    public bool HasAlertBars => AlertBars.Count > 0 && IsListVisible;
 
     /// <summary>Gets whether the footer offers Approve: while a preview is showing, even a stale one that cannot be approved.</summary>
     public bool IsApproveVisible => IsListVisible && State is MainWindowState.Scanned or MainWindowState.Previewed or MainWindowState.Confirming;
@@ -138,6 +174,8 @@ public partial class MainWindowViewModel : ObservableObject
     /// <summary>Gets the line of guidance or summary that belongs to the current state, shown where the list will go.</summary>
     public string? GuidanceText => State switch
     {
+        _ when IsEditingFolder => Strings.GuidanceIdle,
+        _ when IsEditingPatterns => Strings.GuidanceScanned,
         MainWindowState.Idle => Strings.GuidanceIdle,
         MainWindowState.NoFiles => Strings.GuidanceNoFiles,
         MainWindowState.Scanned => Strings.GuidanceScanned,
@@ -152,7 +190,9 @@ public partial class MainWindowViewModel : ObservableObject
 
     /// <summary>Remembers the folder and both patterns for the next session (Q18). The window also calls this as it closes.</summary>
     public void SaveSettings() => _settings.Save(new AppSettings(
-        CleanFolder.Length == 0 ? null : CleanFolder, FileTemplate.Template, FolderTemplate.Template, RenameFolders));
+        CleanFolder.Length == 0 ? null : CleanFolder, FileTemplate.Template, FolderTemplate.Template, RenameFolders, DarkMode));
+
+    private bool? DarkMode => RequestedTheme.Equals(ThemeVariant.Dark) ? true : RequestedTheme.Equals(ThemeVariant.Light) ? false : null;
 
     private bool CanScan() => !string.IsNullOrWhiteSpace(WorkingFolder)
         && State is not (MainWindowState.Scanning or MainWindowState.Confirming or MainWindowState.Renaming);
@@ -162,6 +202,23 @@ public partial class MainWindowViewModel : ObservableObject
     private bool CanApprove() => State == MainWindowState.Previewed && Plan?.Changes.Any() == true;
 
     private bool CanPreview() => State is MainWindowState.Scanned or MainWindowState.Previewed;
+
+    private bool CanEditFolder() => State is MainWindowState.Scanned or MainWindowState.Previewed or MainWindowState.Completed;
+
+    private bool CanEditPatterns() => State == MainWindowState.Previewed;
+
+    [RelayCommand]
+    private void ToggleTheme(ThemeVariant? showing)
+    {
+        RequestedTheme = Equals(showing, ThemeVariant.Dark) ? ThemeVariant.Light : ThemeVariant.Dark;
+        SaveSettings();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanEditFolder))]
+    private void EditFolder() => IsEditingFolder = true;
+
+    [RelayCommand(CanExecute = nameof(CanEditPatterns))]
+    private void EditPatterns() => IsEditingPatterns = true;
 
     [RelayCommand(CanExecute = nameof(CanBrowse))]
     private async Task BrowseAsync(CancellationToken cancellationToken)
@@ -214,6 +271,9 @@ public partial class MainWindowViewModel : ObservableObject
 
         SaveSettings();
         Plan = RenamePlanner.Plan(_scan, FileTemplate.Template, RenameFolders ? FolderTemplate.Template : null);
+        FileFormatSummary = FileTemplate.Template.ToDisplayString();
+        FolderFormatSummary = RenameFolders ? FolderTemplate.Template.ToDisplayString() : string.Empty;
+        IsEditingPatterns = false;
         ShowPlan(Plan);
         IsPreviewOutOfDate = false;
         IsOutOfDateBarOpen = false;
@@ -291,6 +351,8 @@ public partial class MainWindowViewModel : ObservableObject
     private void BeginScan()
     {
         _scan = null;
+        IsEditingFolder = false;
+        IsEditingPatterns = false;
         Plan = null;
         Rows = [];
         AlertBars = [];
@@ -319,6 +381,7 @@ public partial class MainWindowViewModel : ObservableObject
         }
 
         _scan = result;
+        IsEditingFolder = false;
         SaveSettings();
         StatusMessage = Strings.ScanSummary(result.AudioFileCount, result.Folders.Count(folder => folder.Files.Count > 0));
         State = MainWindowState.Scanned;

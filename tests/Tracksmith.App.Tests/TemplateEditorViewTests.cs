@@ -39,7 +39,7 @@ public class TemplateEditorViewTests
     {
         var (_, _, view) = Open();
 
-        var button = view.GetVisualDescendants().OfType<DropDownButton>().Single();
+        var button = view.GetVisualDescendants().OfType<Button>().Single(b => b.Flyout is MenuFlyout);
 
         var flyout = button.Flyout.ShouldBeOfType<MenuFlyout>();
         flyout.Items.Count.ShouldBe(Enum.GetValues<TagField>().Length);
@@ -109,7 +109,7 @@ public class TemplateEditorViewTests
         var box = TextBoxes(view)[0];
         box.Focus();
         box.CaretIndex = 1;
-        view.GetVisualDescendants().OfType<DropDownButton>().Single().Focus();
+        view.GetVisualDescendants().OfType<Button>().Single(b => b.Flyout is MenuFlyout).Focus();
 
         editor.Tags.First(t => t.Field == TagField.Year).Insert.Execute(null);
 

@@ -14,7 +14,7 @@ public sealed class JsonSettingsStore(IFileSystem fileSystem, string path) : ISe
         try
         {
             var dto = JsonSerializer.Deserialize(fileSystem.File.ReadAllText(path), SettingsJson.Default.SettingsDto);
-            return dto is null ? AppSettings.Default : new AppSettings(dto.LastFolder, ToTemplate(dto.FileTemplate), ToTemplate(dto.FolderTemplate), dto.RenameFolders);
+            return dto is null ? AppSettings.Default : new AppSettings(dto.LastFolder, ToTemplate(dto.FileTemplate), ToTemplate(dto.FolderTemplate), dto.RenameFolders, dto.DarkMode);
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
         {
@@ -26,7 +26,7 @@ public sealed class JsonSettingsStore(IFileSystem fileSystem, string path) : ISe
     /// <inheritdoc />
     public void Save(AppSettings settings)
     {
-        var dto = new SettingsDto(settings.LastFolder, ToSegments(settings.FileTemplate), ToSegments(settings.FolderTemplate), settings.RenameFolders);
+        var dto = new SettingsDto(settings.LastFolder, ToSegments(settings.FileTemplate), ToSegments(settings.FolderTemplate), settings.RenameFolders, settings.DarkMode);
         try
         {
             fileSystem.Directory.CreateDirectory(fileSystem.Path.GetDirectoryName(path)!);
@@ -75,7 +75,7 @@ public sealed class JsonSettingsStore(IFileSystem fileSystem, string path) : ISe
     }
 }
 
-internal sealed record SettingsDto(string? LastFolder, List<SegmentDto>? FileTemplate, List<SegmentDto>? FolderTemplate, bool RenameFolders);
+internal sealed record SettingsDto(string? LastFolder, List<SegmentDto>? FileTemplate, List<SegmentDto>? FolderTemplate, bool RenameFolders, bool? DarkMode = null);
 
 internal sealed record SegmentDto(string? Text, string? Field);
 

@@ -40,6 +40,17 @@ public class JsonSettingsStoreTests
         loaded.FolderTemplate!.Segments.ShouldBe(saved.FolderTemplate!.Segments);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(null)]
+    public void The_theme_choice_round_trips_and_null_means_follow_the_system(bool? darkMode)
+    {
+        Create().Save(AppSettings.Default with { DarkMode = darkMode });
+
+        Create().Load().DarkMode.ShouldBe(darkMode);
+    }
+
     [Fact]
     public void Saving_creates_the_settings_folder()
     {
