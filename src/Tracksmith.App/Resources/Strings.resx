@@ -94,4 +94,7 @@
   <data name="SummaryTitle" xml:space="preserve"><value>Rename finished.</value></data>
   <data name="SummaryMessage" xml:space="preserve"><value>{0} of {1} items renamed, {2} failed, {3} unchanged.</value></data>
   <data name="SummaryFailedHint" xml:space="preserve"><value>Hover the info icon on a failed row to see why.</value></data>
+  <data name="EditName" xml:space="preserve"><value>Edit new name</value></data>
+  <data name="AcceptEdit" xml:space="preserve"><value>Accept new name</value></data>
+  <data name="CancelEdit" xml:space="preserve"><value>Cancel editing</value></data>
 </root>

@@ -52,6 +52,9 @@
             <GradientStop Color="#161616" Offset="0" />
             <GradientStop Color="#212121" Offset="1" />
           </LinearGradientBrush>
+          <!-- Selected text: a light grey block with dark text, since the stock selection colour sinks into the dark boxes. -->
+          <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#B4B4B4" />
+          <SolidColorBrush x:Key="TextOnAccentFillColorSelectedTextBrush" Color="#111111" />
           <BoxShadows x:Key="CardShadow">0 8 28 0 #80000000</BoxShadows>
           <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#EDEDED" />
           <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#D6D6D6" />
@@ -91,6 +94,7 @@
       <StreamGeometry x:Key="FolderIcon">M22,19 A2,2 0 0 1 20,21 L4,21 A2,2 0 0 1 2,19 L2,5 A2,2 0 0 1 4,3 L9,3 L11,6 L20,6 A2,2 0 0 1 22,8 Z</StreamGeometry>
       <StreamGeometry x:Key="TagIcon">M20.6,13.4 L13.4,20.6 A2,2 0 0 1 10.6,20.6 L2,12 L2,2 L12,2 L20.6,10.6 A2,2 0 0 1 20.6,13.4 Z M7,7 L7.01,7</StreamGeometry>
       <StreamGeometry x:Key="CheckIcon">M20,6 L9,17 L4,12</StreamGeometry>
+      <StreamGeometry x:Key="CancelIcon">M18,6 L6,18 M6,6 L18,18</StreamGeometry>
     </ResourceDictionary>
   </Application.Resources>
   <Application.Styles>

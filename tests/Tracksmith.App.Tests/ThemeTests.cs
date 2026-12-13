@@ -4,6 +4,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using NSubstitute;
 using Shouldly;
 using Tracksmith.App.Services;
@@ -98,5 +99,22 @@ public class ThemeTests
         Contrast(Over(ColorOf(window, "TextOnAccentFillColorPrimaryBrush"), accent), accent).ShouldBeGreaterThanOrEqualTo(4.5);
         Contrast(onCard("SystemFillColorSuccessBrush"), card).ShouldBeGreaterThanOrEqualTo(3);
         Contrast(onCard("SystemFillColorCautionBrush"), card).ShouldBeGreaterThanOrEqualTo(3);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("Light")]
+    [InlineData("Dark")]
+    public void Selected_text_in_a_text_box_can_be_read_and_stands_out_from_the_box(string name)
+    {
+        var window = Open(name == "Dark" ? ThemeVariant.Dark : ThemeVariant.Light);
+        var box = window.GetVisualDescendants().OfType<TextBox>().First();
+        var (card, _) = CardSurface(window);
+        var inputBackground = Over(((ISolidColorBrush)box.Background!).Color, card);
+
+        var highlight = Over(((ISolidColorBrush)box.SelectionBrush!).Color, inputBackground);
+        var selectedText = ((ISolidColorBrush)box.SelectionForegroundBrush!).Color;
+
+        Contrast(selectedText, highlight).ShouldBeGreaterThanOrEqualTo(4.5);
+        Contrast(highlight, inputBackground).ShouldBeGreaterThanOrEqualTo(1.5);
     }
 }

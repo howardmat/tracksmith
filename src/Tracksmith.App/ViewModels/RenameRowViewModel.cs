@@ -1,18 +1,38 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Tracksmith.App.Resources;
 using Tracksmith.Core;
 
 namespace Tracksmith.App.ViewModels;
 
 /// <summary>One row of the preview and results list: a folder or file, its names and its status.</summary>
-public sealed class RenameRowViewModel
+public sealed partial class RenameRowViewModel : ObservableObject
 {
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AcceptEditCommand))]
+    private string _editText = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AcceptEditCommand))]
+    private bool _isEditing;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(BeginEditCommand))]
+    private bool _isEditable;
+
     /// <summary>Creates a row for an item, with the outcome once the rename has run.</summary>
     /// <param name="item">The planned item.</param>
     /// <param name="outcome">How the item ended; null while only previewing.</param>
     /// <param name="indentFiles">Whether files sit under folder rows and so are indented.</param>
-    public RenameRowViewModel(RenameItem item, RenameOutcome? outcome, bool indentFiles)
+    /// <param name="isEditable">Whether the user may edit the new name.</param>
+    public RenameRowViewModel(RenameItem item, RenameOutcome? outcome, bool indentFiles, bool isEditable = false)
     {
+        Path = item.Path;
+        IsEditable = isEditable;
         IsFolder = item.Kind == RenameItemKind.Folder;
+        // The extension stays fixed; only the part before it is edited.
+        EditExtension = IsFolder ? string.Empty : System.IO.Path.GetExtension(item.ProposedName);
+        _startText = IsFolder ? item.ProposedName : System.IO.Path.GetFileNameWithoutExtension(item.ProposedName);
         IsIndented = indentFiles && !IsFolder;
         CurrentName = item.CurrentName;
         ChangesName = !item.IsUnchanged;
@@ -21,6 +41,20 @@ public sealed class RenameRowViewModel
         StatusText = Status == RowStatus.None ? string.Empty : Strings.StatusLabel(Status);
         AccessibleName = string.Join(", ", new[] { CurrentName, ChangesName ? Strings.RowNewName(ProposedName) : ProposedName, StatusText, Reason }.Where(part => !string.IsNullOrEmpty(part)));
     }
+
+    private readonly string _startText;
+
+    /// <summary>Raised when the user begins editing this row, so the list can close any other editor.</summary>
+    public event EventHandler? EditStarted;
+
+    /// <summary>Raised with the typed text when the user accepts an edit.</summary>
+    public event EventHandler<string>? EditAccepted;
+
+    /// <summary>Gets the full path of the item the row stands for.</summary>
+    public string Path { get; }
+
+    /// <summary>Gets the extension shown after the edit box; empty for folders.</summary>
+    public string EditExtension { get; }
 
     /// <summary>Gets the whole row as one sentence for a screen reader: names, status and reason. The icons are not read separately.</summary>
     public string AccessibleName { get; }
@@ -63,6 +97,36 @@ public sealed class RenameRowViewModel
 
     /// <summary>Gets whether the status is unchanged.</summary>
     public bool IsUnchanged => Status == RowStatus.Unchanged;
+
+    [RelayCommand(CanExecute = nameof(IsEditable))]
+    private void BeginEdit()
+    {
+        EditText = _startText;
+        IsEditing = true;
+        EditStarted?.Invoke(this, EventArgs.Empty);
+    }
+
+    // The sanitizer decides what is usable, so the rule stays in Core.
+    private bool CanAcceptEdit() => IsEditing && NameSanitizer.Sanitize(EditText).Length > 0;
+
+    [RelayCommand(CanExecute = nameof(CanAcceptEdit))]
+    private void AcceptEdit()
+    {
+        IsEditing = false;
+        EditAccepted?.Invoke(this, EditText);
+    }
+
+    /// <summary>Closes the editor and drops what was typed.</summary>
+    [RelayCommand]
+    public void CancelEdit() => IsEditing = false;
+
+    partial void OnIsEditableChanged(bool value)
+    {
+        if (!value)
+        {
+            IsEditing = false;
+        }
+    }
 
     private static RowStatus PlannedStatus(RenameItem item) => item.Note switch
     {
