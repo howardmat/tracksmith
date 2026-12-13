@@ -67,6 +67,87 @@ public class RenamePlannerTests
     }
 
     [Fact]
+    public void Edited_file_name_replaces_the_rendered_one_and_keeps_the_extension()
+    {
+        var folder = Folder(Root, [File(Root, "a.flac", Tags(1, "Harbour Lights")), File(Root, "b.flac", Tags(2, "Low Tide"))]);
+        var edits = new Dictionary<string, string> { [Path.Combine(Root, "a.flac")] = "My own name" };
+
+        var plan = RenamePlanner.Plan(Scan(folder), TrackAndTitle, null, edits);
+
+        Files(plan).Select(i => i.ProposedName).ShouldBe(["My own name.flac", "02 Low Tide.flac"]);
+    }
+
+    [Fact]
+    public void Edited_file_name_that_clashes_with_a_sibling_is_numbered_and_alerted()
+    {
+        var folder = Folder(Root, [File(Root, "a.flac", Tags(1, "Harbour Lights")), File(Root, "b.flac", Tags(2, "Low Tide"))]);
+        var edits = new Dictionary<string, string> { [Path.Combine(Root, "b.flac")] = "01 Harbour Lights" };
+
+        var plan = RenamePlanner.Plan(Scan(folder), TrackAndTitle, null, edits);
+
+        Files(plan).Select(i => i.ProposedName).ShouldBe(["01 Harbour Lights.flac", "01 Harbour Lights (2).flac"]);
+        Files(plan).Select(i => i.Note).ShouldBe([RenameNote.None, RenameNote.Numbered]);
+        plan.Alerts.ShouldContain(new RenameAlert(RenameAlertKind.DuplicateFileNames, 1));
+    }
+
+    [Fact]
+    public void Edited_file_name_that_clashes_with_an_unrelated_file_in_the_folder_is_numbered()
+    {
+        var folder = Folder(Root, [File(Root, "a.flac", Tags(1, "Harbour Lights"))], "cover.jpg", "Taken.flac");
+        var edits = new Dictionary<string, string> { [Path.Combine(Root, "a.flac")] = "Taken" };
+
+        var plan = RenamePlanner.Plan(Scan(folder), TrackAndTitle, null, edits);
+
+        Files(plan).Single().ProposedName.ShouldBe("Taken (2).flac");
+    }
+
+    [Fact]
+    public void Edited_name_is_made_safe_like_a_rendered_one()
+    {
+        var folder = Folder(Root, [File(Root, "a.flac", Tags(1, "Harbour Lights"))]);
+        var edits = new Dictionary<string, string> { [Path.Combine(Root, "a.flac")] = "AC/DC: Live?" };
+
+        var plan = RenamePlanner.Plan(Scan(folder), TrackAndTitle, null, edits);
+
+        Files(plan).Single().ProposedName.ShouldBe("AC_DC_ Live_.flac");
+    }
+
+    [Fact]
+    public void Edit_that_leaves_no_usable_name_is_ignored()
+    {
+        var folder = Folder(Root, [File(Root, "a.flac", Tags(1, "Harbour Lights"))]);
+        var edits = new Dictionary<string, string> { [Path.Combine(Root, "a.flac")] = "  . " };
+
+        var plan = RenamePlanner.Plan(Scan(folder), TrackAndTitle, null, edits);
+
+        Files(plan).Single().ProposedName.ShouldBe("01 Harbour Lights.flac");
+    }
+
+    [Fact]
+    public void Edit_rescues_a_file_that_lacked_tags()
+    {
+        var folder = Folder(Root, [File(Root, "a.flac", Tags(1, null))]);
+        var edits = new Dictionary<string, string> { [Path.Combine(Root, "a.flac")] = "Hand named" };
+
+        var plan = RenamePlanner.Plan(Scan(folder), TrackAndTitle, null, edits);
+
+        Files(plan).Single().ProposedName.ShouldBe("Hand named.flac");
+        plan.Alerts.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Edited_folder_name_replaces_the_rendered_one()
+    {
+        var album = Path.Combine(Root, "album");
+        var folder = Folder(album, [File(album, "a.flac", Tags(1, "Harbour Lights"))]);
+        var edits = new Dictionary<string, string> { [album] = "Best of" };
+
+        var plan = RenamePlanner.Plan(Scan(folder), TrackAndTitle, ArtistAndAlbum, edits);
+
+        plan.Items.Single(i => i.Kind == RenameItemKind.Folder).ProposedName.ShouldBe("Best of");
+    }
+
+    [Fact]
     public void D3_two_files_with_the_same_name_number_the_second_and_raise_one_alert()
     {
         var folder = Folder(Root,

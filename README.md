@@ -35,7 +35,7 @@ No .NET install is needed. Builds are not code-signed yet:
 
 Status: all four steps work in the app. Preview lists every folder with its files, current name
 to new name, with one closable alert bar per kind of problem and a tooltip on each row that was
-numbered or keeps its name. Approve and rename asks for confirmation (renaming cannot be undone),
+numbered or keeps its name. Click a new name to edit it (check to accept, X to cancel); the preview checks it again, so a clash is numbered and flagged. Changing a pattern or rescanning drops your edits. Approve and rename asks for confirmation (renaming cannot be undone),
 shows progress, then marks each row renamed, failed (with the reason) or unchanged and totals them.
 No log of the renames is written.
 

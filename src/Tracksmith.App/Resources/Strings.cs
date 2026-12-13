@@ -90,6 +90,12 @@ internal static class Strings
 
     public static string KeepsCurrentName => Get(nameof(KeepsCurrentName));
 
+    public static string EditName => Get(nameof(EditName));
+
+    public static string AcceptEdit => Get(nameof(AcceptEdit));
+
+    public static string CancelEdit => Get(nameof(CancelEdit));
+
     public static string ReasonEmptyName => Get(nameof(ReasonEmptyName));
 
     public static string DialogMessage => Get(nameof(DialogMessage));

@@ -19,6 +19,7 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly IDialogService _dialogs;
     private readonly ISettingsStore _settings;
     private ScanResult? _scan;
+    private readonly Dictionary<string, string> _nameEdits = new(StringComparer.OrdinalIgnoreCase);
 
     [ObservableProperty]
     private string _title = "Tracksmith";
@@ -270,7 +271,8 @@ public partial class MainWindowViewModel : ObservableObject
         }
 
         SaveSettings();
-        Plan = RenamePlanner.Plan(_scan, FileTemplate.Template, RenameFolders ? FolderTemplate.Template : null);
+        _nameEdits.Clear();
+        Plan = BuildPlan(_scan);
         FileFormatSummary = FileTemplate.Template.ToDisplayString();
         FolderFormatSummary = RenameFolders ? FolderTemplate.Template.ToDisplayString() : string.Empty;
         IsEditingPatterns = false;
@@ -324,8 +326,48 @@ public partial class MainWindowViewModel : ObservableObject
     private void ShowPlan(RenamePlan plan)
     {
         var hasFolders = plan.Items.Any(item => item.Kind == RenameItemKind.Folder);
-        Rows = [.. plan.Items.Select(item => new RenameRowViewModel(item, null, hasFolders))];
+        Rows = [.. plan.Items.Select(item => Editable(new RenameRowViewModel(item, null, hasFolders, isEditable: true)))];
         AlertBars = [.. plan.Alerts.Select(alert => new AlertBarViewModel(alert))];
+    }
+
+    private RenamePlan BuildPlan(ScanResult scan) =>
+        RenamePlanner.Plan(scan, FileTemplate.Template, RenameFolders ? FolderTemplate.Template : null, _nameEdits);
+
+    private RenameRowViewModel Editable(RenameRowViewModel row)
+    {
+        row.EditStarted += (_, _) => CancelOtherEdits(row);
+        row.EditAccepted += (_, text) => ApplyEdit(row.Path, text);
+        return row;
+    }
+
+    private void CancelOtherEdits(RenameRowViewModel editing)
+    {
+        foreach (var row in Rows.Where(r => r != editing))
+        {
+            row.CancelEdit();
+        }
+    }
+
+    // Plans again with the typed name so clashes and warnings show up at once.
+    private void ApplyEdit(string path, string text)
+    {
+        if (_scan is not { } scan)
+        {
+            return;
+        }
+
+        _nameEdits[path] = text;
+        Plan = BuildPlan(scan);
+        ShowPlan(Plan);
+    }
+
+    partial void OnStateChanged(MainWindowState value)
+    {
+        // Only a current preview can be edited: not a stale one, nor while approving or renaming.
+        foreach (var row in Rows)
+        {
+            row.IsEditable = value == MainWindowState.Previewed;
+        }
     }
 
     private void ShowResult(ScanResult scan, RenameResult result)
@@ -351,6 +393,7 @@ public partial class MainWindowViewModel : ObservableObject
     private void BeginScan()
     {
         _scan = null;
+        _nameEdits.Clear();
         IsEditingFolder = false;
         IsEditingPatterns = false;
         Plan = null;

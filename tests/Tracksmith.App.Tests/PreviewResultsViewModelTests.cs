@@ -391,4 +391,186 @@ public class PreviewResultsViewModelTests
         vm.Rows[2].Reason.ShouldNotBeNullOrEmpty();
         vm.Rows[2].Reason.ShouldNotBeNull().ShouldContain("title");
     }
+
+    private static void Edit(RenameRowViewModel row, string text)
+    {
+        row.BeginEditCommand.Execute(null);
+        row.EditText = text;
+        row.AcceptEditCommand.Execute(null);
+    }
+
+    [Fact]
+    public async Task Beginning_an_edit_offers_the_new_name_without_its_extension()
+    {
+        var vm = await PreviewedAsync(TwoAlbums());
+        var row = vm.Rows[0];
+
+        row.BeginEditCommand.Execute(null);
+
+        row.IsEditing.ShouldBeTrue();
+        row.EditText.ShouldBe(Path.GetFileNameWithoutExtension(vm.Plan!.Items[0].ProposedName));
+        row.EditExtension.ShouldBe(".mp3");
+    }
+
+    [Fact]
+    public async Task Accepting_an_edit_plans_again_with_the_typed_name()
+    {
+        var vm = await PreviewedAsync(TwoAlbums());
+
+        Edit(vm.Rows[0], "My own name");
+
+        vm.Plan!.Items[0].ProposedName.ShouldBe("My own name.mp3");
+        vm.Rows[0].ProposedName.ShouldBe("My own name.mp3");
+        vm.Rows[0].IsEditing.ShouldBeFalse();
+        vm.State.ShouldBe(MainWindowState.Previewed);
+    }
+
+    [Fact]
+    public async Task An_edited_name_that_clashes_shows_the_numbered_warning_and_an_alert()
+    {
+        var vm = await PreviewedAsync(TwoAlbums());
+        var first = Path.GetFileNameWithoutExtension(vm.Plan!.Items[0].ProposedName);
+
+        Edit(vm.Rows[1], first);
+
+        vm.Rows[1].Status.ShouldBe(RowStatus.Numbered);
+        vm.Rows[1].ProposedName.ShouldBe($"{first} (2).mp3");
+        vm.AlertBars.Select(x => x.Kind).ShouldContain(RenameAlertKind.DuplicateFileNames);
+    }
+
+    [Fact]
+    public async Task Edits_to_different_rows_add_up()
+    {
+        var vm = await PreviewedAsync(TwoAlbums());
+
+        Edit(vm.Rows[0], "One");
+        Edit(vm.Rows[1], "Two");
+
+        vm.Rows.Take(2).Select(r => r.ProposedName).ShouldBe(["One.mp3", "Two.mp3"]);
+    }
+
+    [Fact]
+    public async Task Cancelling_an_edit_changes_nothing()
+    {
+        var vm = await PreviewedAsync(TwoAlbums());
+        var rows = vm.Rows;
+        var before = vm.Rows[0].ProposedName;
+        vm.Rows[0].BeginEditCommand.Execute(null);
+        vm.Rows[0].EditText = "Never kept";
+
+        vm.Rows[0].CancelEditCommand.Execute(null);
+
+        vm.Rows[0].IsEditing.ShouldBeFalse();
+        vm.Rows.ShouldBeSameAs(rows);
+        vm.Rows[0].ProposedName.ShouldBe(before);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData(" . ")]
+    public async Task A_name_with_nothing_usable_cannot_be_accepted(string text)
+    {
+        var vm = await PreviewedAsync(TwoAlbums());
+        vm.Rows[0].BeginEditCommand.Execute(null);
+
+        vm.Rows[0].EditText = text;
+
+        vm.Rows[0].AcceptEditCommand.CanExecute(null).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Only_one_row_is_edited_at_a_time()
+    {
+        var vm = await PreviewedAsync(TwoAlbums());
+        vm.Rows[0].BeginEditCommand.Execute(null);
+
+        vm.Rows[1].BeginEditCommand.Execute(null);
+
+        vm.Rows[0].IsEditing.ShouldBeFalse();
+        vm.Rows[1].IsEditing.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task A_folder_row_can_be_edited_too()
+    {
+        var vm = await PreviewedAsync(TwoAlbums(), folders: true);
+
+        Edit(vm.Rows[0], "Best of");
+
+        vm.Rows[0].IsFolder.ShouldBeTrue();
+        vm.Rows[0].ProposedName.ShouldBe("Best of");
+        vm.Rows[0].EditExtension.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Approving_renames_with_the_edited_names()
+    {
+        var vm = await PreviewedAsync(TwoAlbums());
+        Edit(vm.Rows[0], "My own name");
+
+        await ExecuteAsync(vm.ApproveCommand);
+
+        await _executor.Received().ExecuteAsync(
+            Arg.Is<RenamePlan>(p => p.Items[0].ProposedName == "My own name.mp3"), Arg.Any<IProgress<RenameProgress>?>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Changing_a_pattern_and_previewing_again_drops_the_edits()
+    {
+        var vm = await PreviewedAsync(TwoAlbums());
+        Edit(vm.Rows[0], "My own name");
+
+        vm.FileTemplate.SetTemplate(new NameTemplate([new PlaceholderSegment(TagField.Title)]));
+        vm.PreviewCommand.Execute(null);
+
+        vm.Rows.ShouldNotContain(r => r.ProposedName == "My own name.mp3");
+    }
+
+    [Fact]
+    public async Task Changing_the_folder_option_and_previewing_again_drops_the_edits()
+    {
+        var vm = await PreviewedAsync(TwoAlbums());
+        Edit(vm.Rows[0], "My own name");
+
+        vm.RenameFolders = true;
+        vm.PreviewCommand.Execute(null);
+
+        vm.Rows.ShouldNotContain(r => r.ProposedName == "My own name.mp3");
+    }
+
+    [Fact]
+    public async Task Scanning_again_drops_the_edits()
+    {
+        var vm = await PreviewedAsync(TwoAlbums());
+        Edit(vm.Rows[0], "My own name");
+
+        await ExecuteAsync(vm.ScanCommand);
+        vm.PreviewCommand.Execute(null);
+
+        vm.Rows.ShouldNotContain(r => r.ProposedName == "My own name.mp3");
+    }
+
+    [Fact]
+    public async Task Rows_cannot_be_edited_once_the_preview_is_out_of_date()
+    {
+        var vm = await PreviewedAsync(TwoAlbums());
+        vm.Rows[0].IsEditable.ShouldBeTrue();
+        vm.Rows[0].BeginEditCommand.Execute(null);
+
+        vm.RenameFolders = true;
+
+        vm.Rows[0].IsEditing.ShouldBeFalse();
+        vm.Rows[0].IsEditable.ShouldBeFalse();
+        vm.Rows[0].BeginEditCommand.CanExecute(null).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Result_rows_cannot_be_edited()
+    {
+        var vm = await PreviewedAsync(TwoAlbums());
+        await ExecuteAsync(vm.ApproveCommand);
+
+        vm.Rows.ShouldAllBe(r => !r.IsEditable);
+    }
 }

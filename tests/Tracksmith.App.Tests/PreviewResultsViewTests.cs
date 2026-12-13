@@ -108,4 +108,57 @@ public sealed class PreviewResultsViewTests : IDisposable
         vm.AlertBars.Skip(1).ShouldAllBe(a => a.IsOpen);
         vm.ApproveCommand.CanExecute(null).ShouldBeTrue();
     }
+
+    // RaiseEvent(Click) skips the command, so run it as a click would.
+    private static void Click(Button button)
+    {
+        button.Command.ShouldNotBeNull().CanExecute(button.CommandParameter).ShouldBeTrue();
+        button.Command.Execute(button.CommandParameter);
+    }
+
+    [AvaloniaFact]
+    public async Task Clicking_a_new_name_edits_it_with_accept_and_cancel_buttons_beside_the_box()
+    {
+        var (window, vm) = Open();
+        vm.WorkingFolder = Incoming;
+        await vm.ScanCommand.ExecuteAsync(null);
+        vm.PreviewCommand.Execute(null);
+        Layout(window);
+
+        Click(Find<Button>(window, b => b.Classes.Contains("editName") && b.IsEffectivelyVisible));
+        Layout(window);
+
+        var box = Find<TextBox>(window, t => t.Name == "EditBox" && t.IsEffectivelyVisible);
+        var accept = Find<Button>(window, b => b.Name == "AcceptEditButton" && b.IsEffectivelyVisible);
+        var cancel = Find<Button>(window, b => b.Name == "CancelEditButton" && b.IsEffectivelyVisible);
+        accept.TranslatePoint(default, window)!.Value.X.ShouldBeGreaterThan(box.TranslatePoint(default, window)!.Value.X);
+        cancel.TranslatePoint(default, window)!.Value.X.ShouldBeGreaterThan(accept.TranslatePoint(default, window)!.Value.X);
+
+        box.Text = "Typed by hand";
+        Click(accept);
+        Layout(window);
+
+        vm.Rows.Select(r => r.ProposedName).ShouldContain(r => r.StartsWith("Typed by hand", StringComparison.Ordinal));
+        window.GetVisualDescendants().OfType<TextBox>().ShouldNotContain(t => t.Name == "EditBox" && t.IsEffectivelyVisible);
+    }
+
+    [AvaloniaFact]
+    public async Task Cancel_button_closes_the_editor_and_keeps_the_name()
+    {
+        var (window, vm) = Open();
+        vm.WorkingFolder = Incoming;
+        await vm.ScanCommand.ExecuteAsync(null);
+        vm.PreviewCommand.Execute(null);
+        Layout(window);
+        var before = vm.Rows.Select(r => r.ProposedName).ToList();
+        Click(Find<Button>(window, b => b.Classes.Contains("editName") && b.IsEffectivelyVisible));
+        Layout(window);
+        Find<TextBox>(window, t => t.Name == "EditBox" && t.IsEffectivelyVisible).Text = "Typed by hand";
+
+        Click(Find<Button>(window, b => b.Name == "CancelEditButton" && b.IsEffectivelyVisible));
+        Layout(window);
+
+        vm.Rows.Select(r => r.ProposedName).ShouldBe(before);
+        window.GetVisualDescendants().OfType<TextBox>().ShouldNotContain(t => t.Name == "EditBox" && t.IsEffectivelyVisible);
+    }
 }

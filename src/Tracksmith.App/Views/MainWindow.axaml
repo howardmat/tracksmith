@@ -37,6 +37,18 @@
     <Style Selector="Path.glyph, Panel.statusIcon">
       <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
     </Style>
+    <!-- The new name is a button so a click starts the edit with no code-behind; it must read as text, also when the row is read-only. -->
+    <Style Selector="Button.editName">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="4,2" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.editName:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+    </Style>
     <Style Selector="Border.indented">
       <Setter Property="Margin" Value="26,0,0,0" />
     </Style>
@@ -216,8 +228,31 @@
                     </Border>
                     <Path Grid.Column="1" Classes="glyph" IsVisible="{Binding ChangesName}" Stroke="{DynamicResource TextFillColorSecondaryBrush}"
                           StrokeThickness="1.3" Data="M1,8 L12,8 M8,4 L12,8 L8,12" HorizontalAlignment="Center" />
-                    <TextBlock Grid.Column="2" Text="{Binding ProposedName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                               ToolTip.Tip="{Binding ProposedName}" Classes.folderName="{Binding IsFolder}" Classes.hint="{Binding !ChangesName}" />
+                    <Panel Grid.Column="2">
+                      <Button Classes="editName" IsVisible="{Binding !IsEditing}" Command="{Binding BeginEditCommand}"
+                              ToolTip.Tip="{Binding ProposedName}" AutomationProperties.Name="{x:Static res:Strings.EditName}">
+                        <TextBlock Text="{Binding ProposedName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                   Classes.folderName="{Binding IsFolder}" Classes.hint="{Binding !ChangesName}" />
+                      </Button>
+                      <Grid IsVisible="{Binding IsEditing}" ColumnDefinitions="*,Auto,Auto,Auto" VerticalAlignment="Center">
+                        <TextBox x:Name="EditBox" Text="{Binding EditText}" controls:FocusWhenShown.IsEnabled="True"
+                                 AutomationProperties.Name="{x:Static res:Strings.EditName}" VerticalAlignment="Center">
+                          <TextBox.KeyBindings>
+                            <KeyBinding Gesture="Enter" Command="{Binding AcceptEditCommand}" />
+                            <KeyBinding Gesture="Escape" Command="{Binding CancelEditCommand}" />
+                          </TextBox.KeyBindings>
+                        </TextBox>
+                        <TextBlock Grid.Column="1" Classes="hint" Text="{Binding EditExtension}" VerticalAlignment="Center" Margin="2,0,0,0" />
+                        <Button Grid.Column="2" x:Name="AcceptEditButton" Classes="inner" Command="{Binding AcceptEditCommand}"
+                                ToolTip.Tip="{x:Static res:Strings.AcceptEdit}" AutomationProperties.Name="{x:Static res:Strings.AcceptEdit}">
+                          <Path Classes="icon" Data="{DynamicResource CheckIcon}" Stroke="{DynamicResource SystemFillColorSuccessBrush}" />
+                        </Button>
+                        <Button Grid.Column="3" x:Name="CancelEditButton" Classes="inner" Command="{Binding CancelEditCommand}"
+                                ToolTip.Tip="{x:Static res:Strings.CancelEdit}" AutomationProperties.Name="{x:Static res:Strings.CancelEdit}">
+                          <Path Classes="icon" Data="{DynamicResource CancelIcon}" />
+                        </Button>
+                      </Grid>
+                    </Panel>
                     <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                       <Panel Classes="statusIcon" IsVisible="{Binding IsRenamed}">
                         <Ellipse Width="16" Height="16" Fill="{DynamicResource SystemFillColorSuccessBrush}" />
