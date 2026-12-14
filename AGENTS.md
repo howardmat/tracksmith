@@ -47,6 +47,18 @@ One main window. Windows first; macOS and Linux from the same code.
   you are certain the test itself is wrong. If you do, explain why in
   the pull request description.
 
+## Branches and pull requests
+- Always create a feature branch from the latest main: run
+  `git fetch --prune`, then `git checkout -b <branch> origin/main`.
+  Never branch from another feature branch, even one that looks
+  finished: it may be squash-merged and deleted, which breaks the
+  pull request.
+- Open the pull request against main.
+- If main moves on while you work, rebase onto origin/main before
+  you push; do not merge main into the branch.
+- Never force-push a branch that others may use. Force-pushing your
+  own feature branch after a rebase is fine, with --force-with-lease.
+
 ## Reuse before you write
 - Before adding a method, type or package, search the solution for
   one that already does the job, and use it.
